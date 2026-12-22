@@ -33,16 +33,7 @@ const checkoutOrder = {
 };
 
 const responses = {
-    GetActiveScope: {activeScope: {
-        store: {id: 'store-1', code: 'default', defaultLanguageCode: 'en'},
-        market: {
-            // Differs from the currency of the prices, like a scope that is still cached
-            // after the Market changed.
-            id: 'market-1', code: 'default', currencyCode: 'GBP',
-            defaultLanguageCode: 'en', availableLanguageCodes: ['en', 'de'],
-        },
-        salesChannel: {id: 'sales-channel-1', code: 'default'},
-    }},
+    GetMarkets: {activeScope: {market: {code: 'default'}, salesChannel: {allowedMarkets: []}}},
     GetActiveCustomer: {activeCustomer: null},
     GetTopCollections: {collections: {items: []}},
     SearchProducts: {search: {
@@ -62,6 +53,10 @@ const responses = {
         errorCode: 'ORDER_MODIFICATION_ERROR', message: 'Order cannot be modified',
     }},
     GetCustomerAddresses: {activeCustomer: null},
+    GetMarketCountries: {
+        activeScope: {market: {countries: []}},
+        availableCountries: [{id: 'country-1', code: 'AT', name: 'Austria'}],
+    },
     GetAvailableCountries: {availableCountries: [{id: 'country-1', code: 'AT', name: 'Austria'}]},
     GetEligibleShippingMethods: {eligibleShippingMethods: [shippingMethod]},
     GetEligiblePaymentMethods: {eligiblePaymentMethods: [{

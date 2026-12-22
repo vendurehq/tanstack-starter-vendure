@@ -13,6 +13,7 @@
       "./src/features/cart/messages/{locale}.json",
       "./src/features/checkout/messages/{locale}.json",
       "./src/features/collections/messages/{locale}.json",
+      "./src/features/markets/messages/{locale}.json",
       "./src/features/orders/messages/{locale}.json",
       "./src/features/products/messages/{locale}.json",
       "./src/features/search/messages/{locale}.json",

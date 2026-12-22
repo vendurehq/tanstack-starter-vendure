@@ -14,6 +14,7 @@ export function LocaleLayout({ children }: { children: ReactNode }) {
 			<Navbar
 				collections={shell.collections}
 				personalized={shell.personalized}
+				marketChoice={shell.marketChoice}
 			/>
 			{children}
 			<Footer collections={shell.collections} />

@@ -4,15 +4,16 @@ import {
 	GetActiveCustomerQuery,
 	GetCustomerAddressesQuery,
 } from "@/features/account/graphql";
-import { getAvailableCountriesCached } from "@/features/checkout/countries";
+import { getMarketCountriesCached } from "@/features/checkout/countries";
 import {
 	GetActiveOrderForCheckoutQuery,
 	GetEligiblePaymentMethodsQuery,
 	GetEligibleShippingMethodsQuery,
 } from "@/features/checkout/graphql";
-import { storefrontContextMiddleware } from "@/platform/middleware/storefront-context";
 import { noStoreMiddleware } from "@/platform/middleware";
+import { storefrontContextMiddleware } from "@/platform/middleware/storefront-context";
 import { queryOnServer } from "@/platform/vendure/api.server";
+import { getMarketCode } from "@/platform/vendure/market.server";
 
 /**
  * Loads the personalized checkout snapshot in one server-function request.
@@ -32,23 +33,17 @@ export const getCheckoutRouteData = createServerFn({ method: "GET" })
 			paymentMethodsResult,
 		] = await Promise.all([
 			queryOnServer(GetActiveCustomerQuery, {}, { useAuthToken: true }),
-			queryOnServer(
-				GetActiveOrderForCheckoutQuery,
-				{},
-				{ useAuthToken: true },
-			),
+			queryOnServer(GetActiveOrderForCheckoutQuery, {}, { useAuthToken: true }),
 			queryOnServer(GetCustomerAddressesQuery, {}, { useAuthToken: true }),
-			getAvailableCountriesCached(locale),
+			getMarketCode().then((marketCode) =>
+				getMarketCountriesCached(locale, marketCode),
+			),
 			queryOnServer(
 				GetEligibleShippingMethodsQuery,
 				{},
 				{ useAuthToken: true },
 			),
-			queryOnServer(
-				GetEligiblePaymentMethodsQuery,
-				{},
-				{ useAuthToken: true },
-			),
+			queryOnServer(GetEligiblePaymentMethodsQuery, {}, { useAuthToken: true }),
 		]);
 		const isGuest = !customerResult.data.activeCustomer;
 

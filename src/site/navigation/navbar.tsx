@@ -2,6 +2,8 @@ import { Await } from "@tanstack/react-router";
 import { Suspense, useDeferredValue } from "react";
 import Image from "@/components/storefront-image";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { MarketChoice } from "@/features/markets/market-choice";
+import { MarketPicker } from "@/features/markets/market-picker";
 import { CartIcon } from "@/site/navigation/navbar/cart-icon";
 import { LanguagePicker } from "@/site/navigation/navbar/language-picker";
 import { MobileNav } from "@/site/navigation/navbar/mobile-nav";
@@ -17,11 +19,14 @@ import type { getPersonalizedShellData } from "@/site/shell.functions";
 interface NavbarProps {
 	collections: Array<{ id: string; name: string; slug: string }>;
 	personalized: Promise<Awaited<ReturnType<typeof getPersonalizedShellData>>>;
+	/** Null if there is only one Market. */
+	marketChoice: MarketChoice | null;
 }
 
 export function Navbar({
 	collections,
 	personalized: latestPersonalized,
+	marketChoice,
 }: NavbarProps) {
 	// A cart or account change re-runs the root loader, which hands over a new pending promise.
 	// Deferring it keeps the resolved cart badge and user menu on screen until the new data
@@ -36,6 +41,7 @@ export function Navbar({
 							<MobileNav
 								collections={collections}
 								personalized={personalized}
+								marketChoice={marketChoice}
 							/>
 						</Suspense>
 						<NavigationLink href="/" className="text-xl font-bold">
@@ -62,6 +68,7 @@ export function Navbar({
 						{/* Below md these controls live in the mobile drawer — a 320px
 							viewport cannot fit them next to the menu, logo and cart. */}
 						<div className="hidden md:flex items-center gap-4">
+							{marketChoice && <MarketPicker choice={marketChoice} />}
 							<Suspense>
 								<LanguagePicker />
 							</Suspense>

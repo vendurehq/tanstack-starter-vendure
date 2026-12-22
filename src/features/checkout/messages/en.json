@@ -77,5 +77,6 @@
   "Checkout_toBeCalculated": "To be calculated",
   "Checkout_total": "Total",
   "Checkout_item": "item",
-  "Checkout_items": "items"
+  "Checkout_items": "items",
+  "Checkout_countryNotInMarket": "We cannot ship this cart to that country. Choose another address. To ship to that country, change your region."
 }

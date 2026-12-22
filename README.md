@@ -62,7 +62,7 @@
 **Internationalization**
 
 - Multi-language support via Paraglide (English & German out of the box)
-- Prices in the currency of the active Market
+- Prices, cart and checkout countries of the Vendure Market, with a picker for several Markets
 - Locale-aware price formatting
 
 **Built to Customize and Upgrade**
@@ -74,7 +74,7 @@
 
 ## Getting Started
 
-You need a running Vendure 4 server with its Shop API available. The storefront supports one Store, one Market and one SalesChannel. Copy the example environment, point `VENDURE_SHOP_API_URL` at that API, install dependencies, generate derived files, and start the storefront:
+You need a running Vendure 4 server with its Shop API available. The storefront supports one Store and one SalesChannel, with one or more [Markets](#markets). Copy the example environment, point `VENDURE_SHOP_API_URL` at that API, install dependencies, generate derived files, and start the storefront:
 
 ```bash
 cp .env.example .env
@@ -86,6 +86,16 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result. The storefront is available at `/en` and `/de`, and `/` redirects to the preferred supported locale.
 
 The environment template also documents optional SalesChannel, metadata, authentication header, and cache revalidation settings.
+
+## Markets
+
+A customer can choose between the Markets of your server. The picker appears when the SalesChannel of the storefront has at least two **allowed Markets**: set them on the SalesChannel in the Vendure Dashboard, even if it allows every Market. Without them the Shop API does not list the Markets, and the storefront uses the default one.
+
+The Shop API gives a Market no name. The storefront uses the name of its country, or its code if it has several countries. To use your own names, change `src/features/markets/market-name.ts`.
+
+After you change the Markets, send the cache tag `markets` to `/api/revalidate`, or the storefront may use the old list for up to 5 minutes. Send `countries` after you change the countries of a Market.
+
+With several Markets, pages and `GET` server functions depend on the `vendure-market` cookie. If a CDN caches them, add the cookie to its cache key.
 
 ## Architecture
 

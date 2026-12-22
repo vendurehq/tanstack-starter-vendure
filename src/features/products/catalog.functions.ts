@@ -5,8 +5,8 @@ import { GetCollectionProductsQuery } from "@/features/collections/graphql";
 import { getLocale } from "@/paraglide/runtime";
 import { cachedPublicData } from "@/platform/cache/public-cache";
 import { queryOnServer } from "@/platform/vendure/api.server";
-import { getActiveCurrencyCode } from "@/platform/vendure/scope";
 import { readFragment } from "@/platform/vendure/graphql";
+import { getMarketCode } from "@/platform/vendure/market.server";
 import { GetProductDetailQuery, ProductCardFragment } from "./graphql";
 import { getDisplayOptionGroups } from "./product-options";
 
@@ -19,12 +19,10 @@ export const getRelatedProducts = createServerFn({ method: "GET" })
 	)
 	.handler(async ({ data }) => {
 		const locale = getLocale();
-		const currencyCode = await getActiveCurrencyCode();
+		const marketCode = await getMarketCode();
 		const items = await cachedPublicData({
-			key: `related-products:${data.collectionSlug}:${locale}:${currencyCode}`,
-			tags: [
-				`related-products-${data.collectionSlug}-${locale}-${currencyCode}`,
-			],
+			key: `related-products:${data.collectionSlug}:${locale}:${marketCode}`,
+			tags: [`related-products-${data.collectionSlug}-${locale}`],
 			ttlMs: 60 * 60 * 1000,
 			load: async () => {
 				const result = await queryOnServer(
@@ -38,7 +36,7 @@ export const getRelatedProducts = createServerFn({ method: "GET" })
 							groupByProduct: true,
 						},
 					},
-					{ languageCode: locale },
+					{ languageCode: locale, marketCode },
 				);
 				return result.data.search.items;
 			},
@@ -58,17 +56,17 @@ export const getProductPageData = createServerFn({ method: "GET" })
 	.validator(z.object({ slug: z.string().min(1) }))
 	.handler(async ({ data }) => {
 		const locale = getLocale();
-		const currencyCode = await getActiveCurrencyCode();
+		const marketCode = await getMarketCode();
 		const result = await cachedPublicData({
-			key: `product:detail:${data.slug}:${locale}:${currencyCode}`,
-			tags: [`product-${data.slug}-${locale}-${currencyCode}`],
+			key: `product:detail:${data.slug}:${locale}:${marketCode}`,
+			tags: [`product-${data.slug}-${locale}`],
 			ttlMs: 60 * 60 * 1000,
 			load: async () =>
 				(
 					await queryOnServer(
 						GetProductDetailQuery,
 						{ slug: data.slug },
-						{ languageCode: locale },
+						{ languageCode: locale, marketCode },
 					)
 				).data,
 		});

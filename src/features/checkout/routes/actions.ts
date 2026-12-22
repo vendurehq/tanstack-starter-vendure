@@ -10,9 +10,11 @@ import {
 	SetOrderShippingMethodMutation,
 	TransitionOrderToStateMutation,
 } from "@/features/checkout/graphql";
+import { m } from "@/paraglide/messages.js";
 import { noStoreMiddleware } from "@/platform/middleware";
 import { mutateOnServer } from "@/platform/vendure/api.server";
 import { setAuthToken } from "@/platform/vendure/auth-token.server";
+import { VendureError } from "@/platform/vendure/request.server";
 
 const addressSchema = z.object({
 	fullName: z.string().min(1),
@@ -59,12 +61,20 @@ export const setShippingAddress = createServerFn({ method: "POST" })
 			useSameForBilling: z.boolean(),
 		}),
 	)
-	.handler(async ({ data }) => {
+	.handler(async ({ data }): Promise<{ error?: string }> => {
 		const result = await mutateOnServer(
 			SetOrderShippingAddressMutation,
 			{ input: data.shippingAddress },
 			{ useAuthToken: true },
-		);
+		).catch((error) => {
+			if (
+				error instanceof VendureError &&
+				error.code === "core.shipping-country-not-in-market"
+			)
+				return null;
+			throw error;
+		});
+		if (!result) return { error: m.Checkout_countryNotInMarket() };
 		if (result.token) setAuthToken(result.token);
 		if (result.data.setOrderShippingAddress.__typename !== "Order") {
 			throw new Error("Failed to set shipping address");
@@ -76,7 +86,7 @@ export const setShippingAddress = createServerFn({ method: "POST" })
 				{ useAuthToken: true, token: result.token },
 			);
 		}
-		return { success: true };
+		return {};
 	});
 
 export const setShippingMethod = createServerFn({ method: "POST" })

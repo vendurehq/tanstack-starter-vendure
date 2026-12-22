@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import {parse, print} from 'graphql';
-import {executeVendureRequest, registerShopOperations} from '../../src/platform/vendure/api.server.ts';
+import {cachedPublicData, clearPublicCache} from '../../src/platform/cache/public-cache.ts';
+import {executeVendureRequest, registerShopOperations} from '../../src/platform/vendure/request.server.ts';
 
 const scopeDocument = parse('query GetActiveScope { activeScope { market { currencyCode } } }');
 registerShopOperations([scopeDocument]);
@@ -40,6 +41,48 @@ test('Vendure transport sends no SalesChannel header without a configured token'
         else process.env.VENDURE_SALES_CHANNEL_TOKEN = value;
         const {headers} = await captureRequest();
         assert.deepEqual(Object.keys(headers), ['Content-Type']);
+    }
+});
+
+test('Vendure transport names the Market, and uses the default one if the server no longer has it', async () => {
+    process.env.VENDURE_SHOP_API_URL = 'https://shop.example.test/shop-api';
+    const originalFetch = globalThis.fetch;
+    const originalConsoleError = console.error;
+    const markets = [];
+    let removed = false;
+    globalThis.fetch = async (_url, init) => {
+        const market = init.headers['vendure-market'];
+        markets.push(market);
+        return market && removed
+            ? Response.json({errors: [{message: 'No Market', extensions: {vendureCode: 'core.market-code-not-found'}}]})
+            : Response.json({data: {activeScope: market ?? 'default'}});
+    };
+    const load = () => executeVendureRequest({query: scopeQuery, variables: {}, options: {marketCode: 'uk'}})
+        .then(result => result.data.activeScope);
+    const cached = () => cachedPublicData({key: 'price:uk', tags: [], ttlMs: 60_000, load});
+    try {
+        clearPublicCache();
+        removed = true;
+        assert.equal(await cached(), 'default');
+        assert.deepEqual(markets, ['uk', undefined]);
+        // The result of the default Market is not cached under the code of the other one
+        removed = false;
+        assert.equal(await cached(), 'uk');
+        assert.equal(await cached(), 'uk');
+        assert.deepEqual(markets, ['uk', undefined, 'uk']);
+
+        // Other errors are not repeated, and keep their code
+        console.error = () => {};
+        globalThis.fetch = async () => {
+            markets.push('refused');
+            return Response.json({errors: [{message: 'Internal', extensions: {vendureCode: 'core.other'}}]});
+        };
+        await assert.rejects(load, error => error.code === 'core.other' && !error.message.includes('Internal'));
+        assert.equal(markets.filter(market => market === 'refused').length, 1);
+    } finally {
+        globalThis.fetch = originalFetch;
+        console.error = originalConsoleError;
+        clearPublicCache();
     }
 });
 

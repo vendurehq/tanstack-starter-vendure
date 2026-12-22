@@ -1,0 +1,14 @@
+{
+  "Markets_choose": "Choose your region",
+  "Markets_changed": "Region changed to {market}.",
+  "Markets_changedCart": "Region changed to {market}. Your cart now has the prices of this region.",
+  "Markets_changedCartAddress": "Region changed to {market}. Your cart now has the prices of this region. We removed the shipping address, because we do not ship there from this region.",
+  "Markets_notAvailable": "This region is no longer available.",
+  "Markets_failed": "The region could not be changed. Please try again.",
+  "Markets_unavailableTitle": "Some items are not sold in {market}",
+  "Markets_unavailableDescription": "If you change the region, these items are removed from your cart:",
+  "Markets_stay": "Keep my region",
+  "Markets_removeAndSwitch": "Remove and change region",
+  "Markets_cartInOtherMarket": "Your cart has the prices of another region.",
+  "Markets_moveCart": "Use the prices of {market}"
+}

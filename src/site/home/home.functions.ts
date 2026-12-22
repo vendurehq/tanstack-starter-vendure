@@ -3,15 +3,15 @@ import { GetCollectionProductsQuery } from "@/features/collections/graphql";
 import { getLocale } from "@/paraglide/runtime";
 import { cachedPublicData } from "@/platform/cache/public-cache";
 import { queryOnServer } from "@/platform/vendure/api.server";
-import { getActiveCurrencyCode } from "@/platform/vendure/scope";
+import { getMarketCode } from "@/platform/vendure/market.server";
 
 export const getHomeData = createServerFn({ method: "GET" }).handler(
 	async () => {
 		const locale = getLocale();
-		const currency = await getActiveCurrencyCode();
+		const marketCode = await getMarketCode();
 		const data = await cachedPublicData({
-			key: `featured:electronics:${locale}:${currency}`,
-			tags: [`featured-${locale}-${currency}`],
+			key: `featured:electronics:${locale}:${marketCode}`,
+			tags: [`featured-${locale}`],
 			ttlMs: 30_000,
 			load: async () => {
 				const result = await queryOnServer(
@@ -25,7 +25,7 @@ export const getHomeData = createServerFn({ method: "GET" }).handler(
 							groupByProduct: true,
 						},
 					},
-					{ languageCode: locale },
+					{ languageCode: locale, marketCode },
 				);
 				return { products: result.data.search.items };
 			},
