@@ -50,6 +50,7 @@ const responses = {
         items: [{
             productId: 'product-1', productName: 'Fixture Shoe', slug: 'fixture-shoe', productAsset: null, currencyCode: 'EUR',
             priceWithTax: {__typename: 'SinglePrice', value: 1234},
+            purchasable: {__typename: 'PurchasableStatus', reason: null},
         }],
         facetValues: [],
     }},

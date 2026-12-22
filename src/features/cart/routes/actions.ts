@@ -58,9 +58,8 @@ export const applyPromotionCode = createServerFn({ method: "POST" })
 	.handler(async ({ data }) => {
 		const result = await mutateOnServer(
 			ApplyPromotionCodeMutation,
-			{ couponCode: data.code }, {
-			useAuthToken: true,
-		},
+			{ couponCode: data.code },
+			{ useAuthToken: true },
 		);
 		if (result.token) setAuthToken(result.token);
 		return toCartActionResult(result.data.applyCouponCode);
@@ -72,9 +71,8 @@ export const removePromotionCode = createServerFn({ method: "POST" })
 	.handler(async ({ data }) => {
 		const result = await mutateOnServer(
 			RemovePromotionCodeMutation,
-			{ couponCode: data.code }, {
-			useAuthToken: true,
-		},
+			{ couponCode: data.code },
+			{ useAuthToken: true },
 		);
 		if (result.token) setAuthToken(result.token);
 		return toCartActionResult(result.data.removeCouponCode);

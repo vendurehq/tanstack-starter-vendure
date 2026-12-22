@@ -6,6 +6,9 @@ export const ProductCardFragment = graphql(`
         productName
         slug
         currencyCode
+        purchasable {
+            reason
+        }
         productAsset {
             id
             preview

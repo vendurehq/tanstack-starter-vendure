@@ -176,7 +176,7 @@ export function ProductInfo({product, searchParams}: ProductInfoProps) {
             ? t('adding')
             : !selectedVariant && product.optionGroups.length > 0
                 ? t('selectOptions')
-                : selectedVariant && !canAddToCart
+                : !canAddToCart
                     ? notPurchasableLabel
                     : t('addToCart');
 

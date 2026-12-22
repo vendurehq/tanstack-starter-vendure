@@ -83,6 +83,8 @@ export function ProductCard({
 							value={price.value}
 							currencyCode={currencyCode ?? undefined}
 						/>
+					) : product.purchasable.reason === "PRICE_ON_REQUEST" ? (
+						t("priceOnRequest")
 					) : null}
 				</p>
 			</div>
