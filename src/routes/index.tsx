@@ -43,6 +43,6 @@ export const Route = createFileRoute("/")({
 });
 
 function HomeRoute() {
-	const { products, currencyCode } = Route.useLoaderData();
-	return <Home products={products} currencyCode={currencyCode} />;
+	const { products } = Route.useLoaderData();
+	return <Home products={products} />;
 }

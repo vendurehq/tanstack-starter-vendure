@@ -62,7 +62,7 @@
 **Internationalization**
 
 - Multi-language support via Paraglide (English & German out of the box)
-- Multi-currency support with persistent currency selection
+- Prices in the currency of the active Market
 - Locale-aware price formatting
 
 **Built to Customize and Upgrade**
@@ -74,7 +74,7 @@
 
 ## Getting Started
 
-You need a running Vendure server with its Shop API available. Copy the example environment, point `VENDURE_SHOP_API_URL` at that API, install dependencies, generate derived files, and start the storefront:
+You need a running Vendure 4 server with its Shop API available. The storefront supports one Store, one Market and one SalesChannel. Copy the example environment, point `VENDURE_SHOP_API_URL` at that API, install dependencies, generate derived files, and start the storefront:
 
 ```bash
 cp .env.example .env
@@ -85,7 +85,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result. The storefront is available at `/en` and `/de`, and `/` redirects to the preferred supported locale.
 
-The environment template also documents optional channel, metadata, authentication header, and cache revalidation settings.
+The environment template also documents optional SalesChannel, metadata, authentication header, and cache revalidation settings.
 
 ## Architecture
 
@@ -146,6 +146,7 @@ Downstream-impacting pull requests require an upgrade note or an explicit exempt
 
 ```bash
 npm run generate       # Generate Paraglide messages
+npm run generate:graphql # Generate GraphQL types from schemas/shop-api.graphql
 npm run check-types    # Run generation and TypeScript checks
 npm test               # Run architecture, i18n, cache, and upgrade tests
 npm run test:e2e       # Run Playwright end-to-end tests

@@ -43,10 +43,10 @@ export function getSelectedOptionNames(
 }
 
 /**
- * Lowest variant price, or null when the product has no variants. The mobile
- * purchase bar shows it as a "from" price until the customer picks a variant.
+ * Lowest variant price, or null when no variant has a price. The mobile purchase
+ * bar shows it as a "from" price until the customer picks a variant.
  */
-export function getLowestVariantPrice(variants: ReadonlyArray<{priceWithTax: number}>): number | null {
-    if (variants.length === 0) return null;
-    return variants.reduce((lowest, variant) => Math.min(lowest, variant.priceWithTax), Number.POSITIVE_INFINITY);
+export function getLowestVariantPrice(variants: ReadonlyArray<{priceWithTax: number | null}>): number | null {
+    const prices = variants.flatMap((variant) => variant.priceWithTax ?? []);
+    return prices.length > 0 ? Math.min(...prices) : null;
 }

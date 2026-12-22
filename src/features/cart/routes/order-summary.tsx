@@ -10,6 +10,7 @@ type ActiveOrder = {
     subTotalWithTax: number;
     shippingWithTax: number;
     totalWithTax: number;
+    lines: Array<{ notPurchasableReason?: string | null }>;
     discounts?: Array<{
         description: string;
         amountWithTax: number;
@@ -18,6 +19,7 @@ type ActiveOrder = {
 
 export function OrderSummary({activeOrder}: { activeOrder: ActiveOrder }) {
     const t = useTranslations('Cart');
+    const hasUnpurchasableLine = activeOrder.lines.some((line) => line.notPurchasableReason);
     return (
         <div className="border rounded-xl p-6 bg-card sticky top-24 shadow-sm">
             <h2 className="text-xl font-bold mb-4">{t('orderSummary')}</h2>
@@ -58,6 +60,10 @@ export function OrderSummary({activeOrder}: { activeOrder: ActiveOrder }) {
                 </div>
             </div>
 
+            {/* The mark is from the server's last check, so checkout stays open: it checks again. */}
+            {hasUnpurchasableLine && (
+                <p role="alert" className="text-sm text-destructive mb-3">{t('unpurchasableLinesNotice')}</p>
+            )}
             <Button render={<Link to="/checkout" />} nativeButton={false} className="w-full" size="lg">{t('proceedToCheckout')}</Button>
 
             <div className="flex items-center justify-center gap-1.5 mt-3 text-xs text-muted-foreground">

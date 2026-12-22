@@ -7,7 +7,7 @@ import {
     DeleteCustomerAddressMutation,
 } from '@/features/account/graphql';
 import {GetAvailableCountriesQuery} from '@/features/checkout/graphql';
-import {storefrontContextMiddleware} from '@/features/currency/storefront-context.middleware';
+import {storefrontContextMiddleware} from '@/platform/middleware/storefront-context';
 import {authRequiredMiddleware, noStoreMiddleware} from '@/platform/middleware';
 import {createServerFn} from '@tanstack/react-start';
 import {z} from 'zod';

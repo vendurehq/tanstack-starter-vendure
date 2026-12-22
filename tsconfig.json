@@ -10,6 +10,13 @@
     },
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["vite/client"],
+    "plugins": [
+      {
+        "name": "gql.tada/ts-plugin",
+        "schema": "./schemas/shop-api.graphql",
+        "tadaOutputLocation": "./src/graphql-env.d.ts"
+      }
+    ],
 
     /* Bundler mode */
     "moduleResolution": "bundler",

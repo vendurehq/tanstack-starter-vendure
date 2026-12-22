@@ -3,7 +3,6 @@ import { Suspense, useDeferredValue } from "react";
 import Image from "@/components/storefront-image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CartIcon } from "@/site/navigation/navbar/cart-icon";
-import { CurrencyPicker } from "@/site/navigation/navbar/currency-picker";
 import { LanguagePicker } from "@/site/navigation/navbar/language-picker";
 import { MobileNav } from "@/site/navigation/navbar/mobile-nav";
 import { NavbarCollections } from "@/site/navigation/navbar/navbar-collections";
@@ -17,15 +16,11 @@ import type { getPersonalizedShellData } from "@/site/shell.functions";
 
 interface NavbarProps {
 	collections: Array<{ id: string; name: string; slug: string }>;
-	availableCurrencyCodes: string[];
-	activeCurrencyCode: string;
 	personalized: Promise<Awaited<ReturnType<typeof getPersonalizedShellData>>>;
 }
 
 export function Navbar({
 	collections,
-	availableCurrencyCodes,
-	activeCurrencyCode,
 	personalized: latestPersonalized,
 }: NavbarProps) {
 	// A cart or account change re-runs the root loader, which hands over a new pending promise.
@@ -40,8 +35,6 @@ export function Navbar({
 						<Suspense>
 							<MobileNav
 								collections={collections}
-								availableCurrencyCodes={availableCurrencyCodes}
-								activeCurrencyCode={activeCurrencyCode}
 								personalized={personalized}
 							/>
 						</Suspense>
@@ -71,12 +64,6 @@ export function Navbar({
 						<div className="hidden md:flex items-center gap-4">
 							<Suspense>
 								<LanguagePicker />
-							</Suspense>
-							<Suspense>
-								<CurrencyPicker
-									availableCurrencyCodes={availableCurrencyCodes}
-									activeCurrencyCode={activeCurrencyCode}
-								/>
 							</Suspense>
 							<Suspense>
 								<ThemeSwitcher />

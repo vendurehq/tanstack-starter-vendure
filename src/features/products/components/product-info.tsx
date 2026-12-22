@@ -22,8 +22,12 @@ interface ProductInfoProps {
             id: string;
             name: string;
             sku: string;
-            priceWithTax: number;
-            stockLevel: string;
+            priceWithTax: number | null;
+            currencyCode: string;
+            purchasable: {
+                isPurchasable: boolean;
+                reason: 'UNAVAILABLE' | 'PRICE_ON_REQUEST' | 'OUT_OF_STOCK' | null;
+            };
             options: Array<{
                 id: string;
                 code: string;
@@ -48,10 +52,9 @@ interface ProductInfoProps {
         }>;
     };
     searchParams: { [key: string]: string | string[] | undefined };
-    currencyCode: string;
 }
 
-export function ProductInfo({product, searchParams, currencyCode}: ProductInfoProps) {
+export function ProductInfo({product, searchParams}: ProductInfoProps) {
     const t = useTranslations('Product');
     const pathname = usePathname();
     const router = useRouter();
@@ -148,8 +151,17 @@ export function ProductInfo({product, searchParams, currencyCode}: ProductInfoPr
         });
     };
 
-    const isInStock = selectedVariant && selectedVariant.stockLevel !== 'OUT_OF_STOCK';
-    const canAddToCart = selectedVariant && isInStock;
+    // Whether the variant can be bought is the server's decision. The price is only for display.
+    const canAddToCart = selectedVariant?.purchasable.isPurchasable === true;
+    const notPurchasableReason = selectedVariant?.purchasable.reason ?? null;
+    const price = selectedVariant?.priceWithTax ?? null;
+    // All variants of one response share the currency of the Market.
+    const currencyCode = product.variants[0]?.currencyCode;
+    const notPurchasableLabel = notPurchasableReason === 'OUT_OF_STOCK'
+        ? t('outOfStock')
+        : notPurchasableReason === 'PRICE_ON_REQUEST'
+            ? t('priceOnRequest')
+            : t('unavailable');
 
     const selectedOptionNames = getSelectedOptionNames(product.optionGroups, selectedOptions);
     const lowestVariantPrice = getLowestVariantPrice(product.variants);
@@ -164,8 +176,8 @@ export function ProductInfo({product, searchParams, currencyCode}: ProductInfoPr
             ? t('adding')
             : !selectedVariant && product.optionGroups.length > 0
                 ? t('selectOptions')
-                : !isInStock
-                    ? t('outOfStock')
+                : !canAddToCart
+                    ? notPurchasableLabel
                     : t('addToCart');
 
     return (
@@ -173,9 +185,9 @@ export function ProductInfo({product, searchParams, currencyCode}: ProductInfoPr
             {/* Product Title & Price */}
             <div className="space-y-2">
                 <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{product.name}</h1>
-                {selectedVariant && (
+                {price !== null && (
                     <p className="text-2xl md:text-3xl text-muted-foreground font-semibold mt-3">
-                        <Price value={selectedVariant.priceWithTax} currencyCode={currencyCode}/>
+                        <Price value={price} currencyCode={currencyCode}/>
                     </p>
                 )}
             </div>
@@ -224,9 +236,9 @@ export function ProductInfo({product, searchParams, currencyCode}: ProductInfoPr
             )}
 
             {/* Stock Status */}
-            {selectedVariant && (
+            {(canAddToCart || notPurchasableReason === 'OUT_OF_STOCK') && (
                 <div className="text-sm">
-                    {isInStock ? (
+                    {canAddToCart ? (
                         <span className="inline-flex items-center gap-1.5 text-green-600 font-medium">
                             <span className="h-2 w-2 rounded-full bg-green-600" />
                             {t('inStock')}
@@ -268,9 +280,9 @@ export function ProductInfo({product, searchParams, currencyCode}: ProductInfoPr
                 <div className="flex items-center gap-3 px-4 py-3">
                     <div className="min-w-0 flex-1">
                         <p className="truncate text-base font-semibold">
-                            {selectedVariant ? (
-                                <Price value={selectedVariant.priceWithTax} currencyCode={currencyCode}/>
-                            ) : lowestVariantPrice !== null ? (
+                            {price !== null ? (
+                                <Price value={price} currencyCode={currencyCode}/>
+                            ) : !selectedVariant && lowestVariantPrice !== null ? (
                                 <>
                                     {t('from')}{' '}
                                     <Price value={lowestVariantPrice} currencyCode={currencyCode}/>

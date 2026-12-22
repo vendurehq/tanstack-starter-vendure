@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { truncateDescription } from "@/config/metadata";
-import { getActiveCurrencyCodeOnServer } from "@/features/currency/active-currency.server";
 import { buildSearchInput } from "@/features/search/search-helpers";
 import { getLocale } from "@/paraglide/runtime";
 import { catalogSearchSchema } from "@/platform/tanstack/search";
@@ -16,7 +15,6 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
 	.validator(collectionPageSchema)
 	.handler(async ({ data }) => {
 		const locale = getLocale();
-		const currencyCode = await getActiveCurrencyCodeOnServer();
 		const productData = await queryOnServer(
 			GetCollectionPageQuery,
 			{
@@ -26,7 +24,7 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
 					collectionSlug: data.slug,
 				}),
 			},
-			{ languageCode: locale, currencyCode },
+			{ languageCode: locale },
 		);
 		const collection = productData.data.collection;
 		if (!collection) return null;
@@ -39,6 +37,6 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
 				image: collection.featuredAsset?.preview ?? null,
 			},
 			// Only expose the query data; the raw result may carry a session token
-			productData: { data: productData.data, currencyCode },
+			productData: { data: productData.data },
 		};
 	});

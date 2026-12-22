@@ -18,6 +18,7 @@ type ActiveOrder = {
         quantity: number;
         unitPriceWithTax: number;
         linePriceWithTax: number;
+        notPurchasableReason?: 'UNAVAILABLE' | 'PRICE_ON_REQUEST' | 'OUT_OF_STOCK' | null;
         productVariant: {
             id: string;
             name: string;
@@ -32,6 +33,12 @@ type ActiveOrder = {
         };
     }>;
 };
+
+const notPurchasableMessageKeys = {
+    UNAVAILABLE: 'notPurchasable.unavailable',
+    PRICE_ON_REQUEST: 'notPurchasable.priceOnRequest',
+    OUT_OF_STOCK: 'notPurchasable.outOfStock',
+} as const;
 
 export function CartItems({activeOrder}: { activeOrder: ActiveOrder | null }) {
     const t = useTranslations('Cart');
@@ -97,6 +104,11 @@ export function CartItems({activeOrder}: { activeOrder: ActiveOrder | null }) {
                         <p className="text-sm text-muted-foreground mt-1">
                             {t('sku', {sku: line.productVariant.sku})}
                         </p>
+                        {line.notPurchasableReason && (
+                            <p className="text-sm font-medium text-destructive mt-1">
+                                {t(notPurchasableMessageKeys[line.notPurchasableReason])}
+                            </p>
+                        )}
                         <p className="text-sm text-muted-foreground mt-2 sm:hidden">
                             <Price value={line.unitPriceWithTax} currencyCode={activeOrder.currencyCode}/> {t('each')}
                         </p>

@@ -16,7 +16,7 @@ Route files validate params/search, compose server functions in loaders, define 
 
 ## Server and GraphQL boundaries
 
-Human-authored gql.tada documents stay with the owning feature. Generated schema types remain in `src/graphql-env.d.ts`; transport and request-specific cookie/environment handling live in `.server.ts` modules under `platform/vendure`.
+Human-authored gql.tada documents stay with the owning feature. Generated schema types remain in `src/graphql-env.d.ts`, built from `schemas/shop-api.graphql` with `npm run generate:graphql`. The Store, Market and SalesChannel are looked up only in `platform/vendure/scope.ts`; transport and request-specific cookie/environment handling live in `.server.ts` modules under `platform/vendure`.
 
 Route reads use GET server functions because loaders are isomorphic. Mutations use Zod-validated POST server functions and call server-only Vendure helpers. Authenticated account functions verify the HttpOnly token at the endpoint, independently of navigation guards.
 

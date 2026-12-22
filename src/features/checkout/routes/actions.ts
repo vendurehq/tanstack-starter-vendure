@@ -33,11 +33,12 @@ async function transitionOrderToArrangingPayment() {
 		{ useAuthToken: true },
 	);
 	if (result.token) setAuthToken(result.token);
-	if (
-		result.data.transitionOrderToState?.__typename ===
-		"OrderStateTransitionError"
-	) {
-		const error = result.data.transitionOrderToState;
+	const error = result.data.transitionOrderToState;
+	// The cart marks the lines and explains what to do.
+	if (error?.__typename === "OrderLinesNotPurchasableError") {
+		throw redirect({ to: "/cart" });
+	}
+	if (error && error.__typename !== "Order") {
 		console.error(
 			"Failed to transition order state",
 			error.errorCode,
@@ -84,7 +85,7 @@ export const setShippingMethod = createServerFn({ method: "POST" })
 	.handler(async ({ data }) => {
 		const result = await mutateOnServer(
 			SetOrderShippingMethodMutation,
-			{ shippingMethodId: [data.shippingMethodId] },
+			{ shippingMethods: [{ shippingMethodId: data.shippingMethodId }] },
 			{ useAuthToken: true },
 		);
 		if (result.token) setAuthToken(result.token);

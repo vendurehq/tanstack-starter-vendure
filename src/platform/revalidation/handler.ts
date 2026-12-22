@@ -76,9 +76,8 @@ export async function handleRevalidation(request: Request) {
 				continue;
 			}
 			if (kind === "currency-dependent") {
-				const { getActiveChannel } = await import("../vendure/channel.ts");
-				currencies ??= (await getActiveChannel())
-					.availableCurrencyCodes as string[];
+				const { getActiveCurrencyCode } = await import("../vendure/scope.ts");
+				currencies ??= [await getActiveCurrencyCode()];
 			}
 			const currencyCodes = currencies ?? [];
 			const locales = kind === "global" ? [null] : routing.locales;

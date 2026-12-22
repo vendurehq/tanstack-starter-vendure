@@ -38,22 +38,7 @@ export const GetActiveOrderQuery = graphql(`
                 unitPriceWithTax
                 quantity
                 linePriceWithTax
-            }
-        }
-    }
-`);
-
-export const SetCurrencyCodeForOrderMutation = graphql(`
-    mutation SetCurrencyCodeForOrder($currencyCode: CurrencyCode!) {
-        setCurrencyCodeForOrder(currencyCode: $currencyCode) {
-            __typename
-            ... on Order {
-                id
-                currencyCode
-            }
-            ... on ErrorResult {
-                errorCode
-                message
+                notPurchasableReason
             }
         }
     }
@@ -143,13 +128,20 @@ export const ApplyPromotionCodeMutation = graphql(`
 export const RemovePromotionCodeMutation = graphql(`
     mutation RemovePromotionCode($couponCode: String!) {
         removeCouponCode(couponCode: $couponCode) {
-            id
-            code
-            totalWithTax
-            couponCodes
-            discounts {
-                description
-                amountWithTax
+            __typename
+            ... on Order {
+                id
+                code
+                totalWithTax
+                couponCodes
+                discounts {
+                    description
+                    amountWithTax
+                }
+            }
+            ... on ErrorResult {
+                errorCode
+                message
             }
         }
     }

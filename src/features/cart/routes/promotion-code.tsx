@@ -75,9 +75,9 @@ export function PromotionCode({activeOrder}: { activeOrder: ActiveOrder }) {
                             />
                             <Button type="submit" disabled={isPending}>{t('apply')}</Button>
                         </form>
-                        {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
                     </div>
                 )}
+                {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
             </CardContent>
         </Card>
     );

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {existsSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {
@@ -41,7 +42,8 @@ function isImpactful(file) {
 
 function areaFor(file) {
     const feature = file.match(/^src\/features\/([^/]+)\//)?.[1];
-    if (feature) return feature;
+    // A removed feature is no longer a module, so its deletion counts as tooling.
+    if (feature) return existsSync(path.join(root, 'src/features', feature)) ? feature : 'tooling';
     if (file.startsWith('src/platform/i18n/')) return 'platform.i18n';
     if (file.startsWith('src/platform/tanstack/')) return 'platform.tanstack';
     if (file.startsWith('src/platform/vendure/') || file.startsWith('src/platform/revalidation/')) return 'platform.vendure';

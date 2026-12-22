@@ -12,13 +12,11 @@ import { type FragmentOf, readFragment } from "@/platform/vendure/graphql";
 interface ProductCarouselClientProps {
 	title: string;
 	products: Array<FragmentOf<typeof ProductCardFragment>>;
-	currencyCode: string;
 }
 
 export function ProductCarousel({
 	title,
 	products,
-	currencyCode,
 }: ProductCarouselClientProps) {
 	return (
 		<section className="py-12 md:py-16">
@@ -39,7 +37,6 @@ export function ProductCarousel({
 							>
 								<ProductCard
 									product={product}
-									currencyCode={currencyCode}
 									priority={index === 0}
 									layout="carousel"
 								/>

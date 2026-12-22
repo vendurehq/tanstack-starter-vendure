@@ -26,7 +26,6 @@ import {
 	GetActiveOrderQuery,
 	RemoveFromCartMutation,
 	RemovePromotionCodeMutation,
-	SetCurrencyCodeForOrderMutation,
 } from "@/features/cart/graphql";
 import {
 	AddPaymentToOrderMutation,
@@ -49,7 +48,7 @@ import { GetOrderByCodeQuery } from "@/features/orders/graphql";
 import { GetProductDetailQuery } from "@/features/products/graphql";
 import { SearchProductsQuery } from "@/features/search/graphql";
 import { registerShopOperations } from "@/platform/vendure/api.server";
-import { GetActiveChannelQuery } from "@/platform/vendure/channel-graphql";
+import { GetActiveScopeQuery } from "@/platform/vendure/scope-graphql";
 import { SitemapEntriesQuery } from "@/platform/seo/graphql";
 
 // Every GraphQL operation the storefront may send to the Vendure Shop API.
@@ -79,7 +78,6 @@ registerShopOperations([
 	GetActiveOrderQuery,
 	RemoveFromCartMutation,
 	RemovePromotionCodeMutation,
-	SetCurrencyCodeForOrderMutation,
 	AddPaymentToOrderMutation,
 	GetActiveOrderForCheckoutQuery,
 	GetAvailableCountriesQuery,
@@ -96,6 +94,6 @@ registerShopOperations([
 	GetProductDetailQuery,
 	SearchProductsQuery,
 	GetOrderByCodeQuery,
-	GetActiveChannelQuery,
+	GetActiveScopeQuery,
 	SitemapEntriesQuery,
 ]);

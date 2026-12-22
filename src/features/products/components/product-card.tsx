@@ -13,7 +13,6 @@ import { type FragmentOf, readFragment } from "@/platform/vendure/graphql";
 
 interface ProductCardProps {
 	product: FragmentOf<typeof ProductCardFragment>;
-	currencyCode: string;
 	priority?: boolean;
 	/** Selects the `sizes` hint that matches the surrounding layout. */
 	layout?: "grid" | "carousel";
@@ -21,13 +20,15 @@ interface ProductCardProps {
 
 export function ProductCard({
 	product: productProp,
-	currencyCode,
 	priority,
 	layout = "grid",
 }: ProductCardProps) {
 	const t = useTranslations("Product");
 	const product = readFragment(ProductCardFragment, productProp);
 	const productImage = product.productAsset?.preview;
+	const { currencyCode } = product;
+	// Without a currency there is no price to show.
+	const price = currencyCode ? product.priceWithTax : null;
 
 	return (
 		<Link
@@ -60,28 +61,30 @@ export function ProductCard({
 					{product.productName}
 				</h3>
 				<p className="text-lg font-bold tracking-tight">
-					{product.priceWithTax.__typename === "PriceRange" ? (
-						product.priceWithTax.min !== product.priceWithTax.max ? (
+					{price?.__typename === "PriceRange" ? (
+						price.min !== price.max ? (
 							<>
 								<span className="text-xs font-normal text-muted-foreground mr-1">
 									{t("from")}
 								</span>
 								<Price
-									value={product.priceWithTax.min}
-									currencyCode={currencyCode}
+									value={price.min}
+									currencyCode={currencyCode ?? undefined}
 								/>
 							</>
 						) : (
 							<Price
-								value={product.priceWithTax.min}
-								currencyCode={currencyCode}
+								value={price.min}
+								currencyCode={currencyCode ?? undefined}
 							/>
 						)
-					) : product.priceWithTax.__typename === "SinglePrice" ? (
+					) : price?.__typename === "SinglePrice" ? (
 						<Price
-							value={product.priceWithTax.value}
-							currencyCode={currencyCode}
+							value={price.value}
+							currencyCode={currencyCode ?? undefined}
 						/>
+					) : product.purchasable.reason === "PRICE_ON_REQUEST" ? (
+						t("priceOnRequest")
 					) : null}
 				</p>
 			</div>

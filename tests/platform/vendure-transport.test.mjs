@@ -4,31 +4,42 @@ import test from 'node:test';
 import {parse, print} from 'graphql';
 import {executeVendureRequest, registerShopOperations} from '../../src/platform/vendure/api.server.ts';
 
-const channelDocument = parse('query GetActiveChannel { activeChannel { id } }');
-registerShopOperations([channelDocument]);
-const channelQuery = print(channelDocument);
+const scopeDocument = parse('query GetActiveScope { activeScope { market { currencyCode } } }');
+registerShopOperations([scopeDocument]);
+const scopeQuery = print(scopeDocument);
 
-test('Vendure transport reads request-time configuration and sends channel/language/currency headers', async () => {
-    process.env.VENDURE_SHOP_API_URL = 'https://shop.example.test/shop-api';
-    process.env.VENDURE_CHANNEL_TOKEN = 'channel-token';
+async function captureRequest(options) {
     const originalFetch = globalThis.fetch;
     let captured;
     globalThis.fetch = async (url, init) => {
-        captured = {url: String(url), init};
-        return Response.json({data: {activeChannel: {id: '1'}}}, {headers: {'vendure-auth-token': 'next-token'}});
+        captured = {url: new URL(url), headers: init.headers};
+        return Response.json({data: {activeScope: null}}, {headers: {'vendure-auth-token': 'next-token'}});
     };
     try {
-        const result = await executeVendureRequest({
-            query: channelQuery,
-            variables: {},
-            options: {languageCode: 'de', currencyCode: 'EUR'},
-        });
-        assert.equal(result.token, 'next-token');
-        assert.equal(captured.init.headers['vendure-token'], 'channel-token');
-        assert.match(captured.url, /languageCode=de/);
-        assert.match(captured.url, /currencyCode=EUR/);
+        const result = await executeVendureRequest({query: scopeQuery, variables: {}, options});
+        return {...captured, result};
     } finally {
         globalThis.fetch = originalFetch;
+    }
+}
+
+test('Vendure transport reads request-time configuration and sends SalesChannel and language', async () => {
+    process.env.VENDURE_SHOP_API_URL = 'https://shop.example.test/shop-api';
+    process.env.VENDURE_SALES_CHANNEL_TOKEN = 'sales-channel-token';
+    const {url, headers, result} = await captureRequest({languageCode: 'de'});
+    assert.equal(result.token, 'next-token');
+    assert.equal(headers['vendure-sales-channel-token'], 'sales-channel-token');
+    assert.equal(url.searchParams.get('languageCode'), 'de');
+    assert.equal(url.searchParams.has('currencyCode'), false);
+});
+
+test('Vendure transport sends no SalesChannel header without a configured token', async () => {
+    process.env.VENDURE_SHOP_API_URL = 'https://shop.example.test/shop-api';
+    for (const value of [undefined, '']) {
+        if (value === undefined) delete process.env.VENDURE_SALES_CHANNEL_TOKEN;
+        else process.env.VENDURE_SALES_CHANNEL_TOKEN = value;
+        const {headers} = await captureRequest();
+        assert.deepEqual(Object.keys(headers), ['Content-Type']);
     }
 });
 
@@ -36,16 +47,16 @@ test('Vendure transport rejects missing configuration, GraphQL errors, and unkno
     const originalUrl = process.env.VENDURE_SHOP_API_URL;
     delete process.env.VENDURE_SHOP_API_URL;
     await assert.rejects(
-        () => executeVendureRequest({query: channelQuery, variables: {}}),
+        () => executeVendureRequest({query: scopeQuery, variables: {}}),
         /Unable to complete the request/,
     );
     process.env.VENDURE_SHOP_API_URL = 'https://shop.example.test/shop-api';
     await assert.rejects(
-        () => executeVendureRequest({query: 'query ArbitraryOperation { activeChannel { id } }', variables: {}}),
+        () => executeVendureRequest({query: 'query ArbitraryOperation { activeScope { id } }', variables: {}}),
         /not allowed/,
     );
     await assert.rejects(
-        () => executeVendureRequest({query: 'query GetActiveChannel { activeChannel { id token } }', variables: {}}),
+        () => executeVendureRequest({query: 'query GetActiveChannel { activeScope { id token } }', variables: {}}),
         /not allowed/,
     );
     const originalFetch = globalThis.fetch;
@@ -53,7 +64,7 @@ test('Vendure transport rejects missing configuration, GraphQL errors, and unkno
     try {
         // GraphQL details stay server-side; clients only see a sanitized message.
         await assert.rejects(
-            () => executeVendureRequest({query: channelQuery, variables: {}}),
+            () => executeVendureRequest({query: scopeQuery, variables: {}}),
             (error) => {
                 assert.match(error.message, /Unable to complete the request/);
                 assert.doesNotMatch(error.message, /Shop API failure/);
@@ -67,13 +78,11 @@ test('Vendure transport rejects missing configuration, GraphQL errors, and unkno
     }
 });
 
-test('authentication and currency cookies retain required security attributes', async () => {
+test('the authentication cookie retains required security attributes', async () => {
     const authSource = await readFile(new URL('../../src/platform/vendure/auth-token.server.ts', import.meta.url), 'utf8');
-    const currencySource = await readFile(new URL('../../src/features/currency/currency.server.ts', import.meta.url), 'utf8');
     assert.match(authSource, /httpOnly:\s*true/);
     assert.match(authSource, /sameSite:\s*['"]lax['"]/);
     assert.match(authSource, /path:\s*['"]\/['"]/);
     assert.match(authSource, /secure:\s*env\.NODE_ENV === ['"]production['"]/);
     assert.match(authSource, /maxAge:\s*60 \* 60 \* 24 \* 365/);
-    assert.match(currencySource, /maxAge:\s*60 \* 60 \* 24 \* 365/);
 });

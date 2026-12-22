@@ -45,9 +45,8 @@ export interface VendureServerRequest {
 	options?: {
 		token?: string;
 		useAuthToken?: boolean;
-		channelToken?: string;
+		salesChannelToken?: string;
 		languageCode?: string;
-		currencyCode?: string;
 		tags?: string[];
 	};
 }
@@ -79,8 +78,9 @@ export async function executeVendureRequest<T>({
 	}
 
 	const authHeader = env.VENDURE_AUTH_TOKEN_HEADER;
-	const channelHeader = env.VENDURE_CHANNEL_TOKEN_HEADER;
-	const channelToken = options?.channelToken || env.VENDURE_CHANNEL_TOKEN;
+	const salesChannelHeader = env.VENDURE_SALES_CHANNEL_TOKEN_HEADER;
+	const salesChannelToken =
+		options?.salesChannelToken || env.VENDURE_SALES_CHANNEL_TOKEN;
 	const token =
 		options?.token || (options?.useAuthToken ? getAuthToken() : undefined);
 	if (authenticatedOperations.has(operationName) && !token) {
@@ -88,15 +88,14 @@ export async function executeVendureRequest<T>({
 	}
 	const headers: Record<string, string> = {
 		"Content-Type": "application/json",
-		[channelHeader]: channelToken,
 	};
+	// A server with one SalesChannel needs no token, and an unknown token always fails.
+	if (salesChannelToken) headers[salesChannelHeader] = salesChannelToken;
 	if (token) headers.Authorization = `Bearer ${token}`;
 
 	const url = new URL(apiUrl);
 	if (options?.languageCode)
 		url.searchParams.set("languageCode", options.languageCode);
-	if (options?.currencyCode)
-		url.searchParams.set("currencyCode", options.currencyCode);
 
 	const response = await fetch(url, {
 		method: "POST",
