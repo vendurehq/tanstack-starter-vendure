@@ -3,9 +3,10 @@ import { type DocumentNode, print } from "graphql";
 import { env } from "../env.server.ts";
 import { logAndThrowPublicError } from "../errors.server.ts";
 import { getAuthToken } from "./auth-token.server.ts";
+import { fetchQuery } from "./persisted-query.server.ts";
 
 const OPERATION_NAME_PATTERN =
-	/\b(?:query|mutation)\s+([A-Za-z_][A-Za-z0-9_]*)/;
+	/\b(query|mutation)\s+([A-Za-z_][A-Za-z0-9_]*)/;
 
 // Registered by src/config/shop-operations.ts at server startup. Requests are
 // only forwarded to Vendure when their document text exactly matches a
@@ -16,7 +17,7 @@ const canonicalOperations = new Map<string, string>();
 export function registerShopOperations(documents: ReadonlyArray<DocumentNode>) {
 	for (const document of documents) {
 		const printed = print(document);
-		const operationName = printed.match(OPERATION_NAME_PATTERN)?.[1];
+		const operationName = printed.match(OPERATION_NAME_PATTERN)?.[2];
 		if (!operationName)
 			throw new Error(
 				"Shop operation document must be a named query or mutation",
@@ -64,7 +65,8 @@ export async function executeVendureRequest<T>({
 	variables,
 	options,
 }: VendureServerRequest) {
-	const operationName = query.match(OPERATION_NAME_PATTERN)?.[1];
+	const [, operationType, operationName] =
+		query.match(OPERATION_NAME_PATTERN) ?? [];
 	const canonicalQuery = operationName
 		? canonicalOperations.get(operationName)
 		: undefined;
@@ -98,11 +100,14 @@ export async function executeVendureRequest<T>({
 	if (options?.currencyCode)
 		url.searchParams.set("currencyCode", options.currencyCode);
 
-	const response = await fetch(url, {
-		method: "POST",
-		headers,
-		body: JSON.stringify({ query, variables }),
-	});
+	const response =
+		operationType === "query"
+			? await fetchQuery({ url, query, variables, init: { headers } })
+			: await fetch(url, {
+					method: "POST",
+					headers,
+					body: JSON.stringify({ query, variables }),
+				});
 	if (!response.ok) {
 		logAndThrowPublicError(
 			`HTTP error! status: ${response.status}`,

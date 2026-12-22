@@ -61,18 +61,37 @@ const responses = {
     },
 };
 
+// Automatic persisted queries: a GET carries only the hash of a document registered by an earlier POST.
+const persistedQueries = new Map();
+
 createServer(async (request, response) => {
     if (request.url === '/health') {
         response.writeHead(200).end('ok');
         return;
     }
-    if (request.url?.startsWith('/shop-api') && request.method === 'POST') {
-        let body = '';
-        for await (const chunk of request) body += chunk;
-        const payload = JSON.parse(body);
-        const query = payload.query ?? '';
+    if (request.url?.startsWith('/shop-api') && (request.method === 'GET' || request.method === 'POST')) {
+        const url = new URL(request.url, 'http://127.0.0.1:3900');
+        let payload;
+        if (request.method === 'GET') {
+            payload = {
+                variables: JSON.parse(url.searchParams.get('variables')),
+                extensions: JSON.parse(url.searchParams.get('extensions')),
+            };
+        } else {
+            let body = '';
+            for await (const chunk of request) body += chunk;
+            payload = JSON.parse(body);
+        }
+        const hash = payload.extensions?.persistedQuery?.sha256Hash;
+        if (hash && payload.query) persistedQueries.set(hash, payload.query);
+        const query = payload.query ?? persistedQueries.get(hash);
+        response.setHeader('content-type', 'application/json');
+        if (!query) {
+            response.end(JSON.stringify({errors: [{extensions: {code: 'PERSISTED_QUERY_NOT_FOUND'}}]}));
+            return;
+        }
         const operation = query.match(/\b(?:query|mutation)\s+([A-Za-z_][A-Za-z0-9_]*)/)?.[1];
-        const currencyCode = new URL(request.url, 'http://127.0.0.1:3900').searchParams.get('currencyCode') ?? 'EUR';
+        const currencyCode = url.searchParams.get('currencyCode') ?? 'EUR';
         const fixture = responses[operation];
         const data = typeof fixture === 'function'
             ? fixture({currencyCode, authorization: request.headers.authorization, variables: payload.variables ?? {}})
