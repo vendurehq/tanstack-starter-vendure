@@ -65,6 +65,23 @@ test('does not retry a rate-limited or failing server', async t => {
     }
 });
 
+for (const [name, document, headers] of [
+    ['a query with an auth token', query, {Authorization: 'Bearer token'}],
+    ['an order lookup by code', 'query Order($code: String!) { orderByCode(code: $code) { id } }', {}],
+]) {
+    test(`sends ${name} as a plain POST`, async t => {
+        const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify(ok)));
+
+        await fetchQuery({url: new URL('https://shop.example/shop-api'), query: document, variables: {}, init: {headers}});
+
+        assert.equal(fetch.mock.callCount(), 1);
+        const [url, init] = fetch.mock.calls[0].arguments;
+        assert.equal(init.method, 'POST');
+        assert.equal(new URL(url).search, '');
+        assert.equal(JSON.parse(init.body).extensions, undefined);
+    });
+}
+
 // Last: the unsupported state lasts for the life of the module.
 test('stops using GET once persisted queries are unsupported', async t => {
     const first = await run(t, [failure('PERSISTED_QUERY_NOT_SUPPORTED')], [ok]);
