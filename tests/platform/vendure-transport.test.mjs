@@ -5,7 +5,8 @@ import {parse, print} from 'graphql';
 import {executeVendureRequest, registerShopOperations} from '../../src/platform/vendure/api.server.ts';
 
 const channelDocument = parse('query GetActiveChannel { activeChannel { id } }');
-registerShopOperations([channelDocument]);
+const logoutDocument = parse('mutation Logout { logout { success } }');
+registerShopOperations([channelDocument, logoutDocument]);
 const channelQuery = print(channelDocument);
 
 test('Vendure transport reads request-time configuration and sends channel/language/currency headers', async () => {
@@ -64,6 +65,22 @@ test('Vendure transport rejects missing configuration, GraphQL errors, and unkno
         globalThis.fetch = originalFetch;
         if (originalUrl === undefined) delete process.env.VENDURE_SHOP_API_URL;
         else process.env.VENDURE_SHOP_API_URL = originalUrl;
+    }
+});
+
+test('Vendure transport sends a mutation as a single POST', async () => {
+    process.env.VENDURE_SHOP_API_URL = 'https://shop.example.test/shop-api';
+    const originalFetch = globalThis.fetch;
+    const methods = [];
+    globalThis.fetch = async (_url, init) => {
+        methods.push(init.method);
+        return Response.json({data: {logout: {success: true}}});
+    };
+    try {
+        await executeVendureRequest({query: print(logoutDocument), variables: {}});
+        assert.deepEqual(methods, ['POST']);
+    } finally {
+        globalThis.fetch = originalFetch;
     }
 });
 

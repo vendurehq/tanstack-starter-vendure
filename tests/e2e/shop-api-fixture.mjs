@@ -96,7 +96,6 @@ createServer(async (request, response) => {
         const data = typeof fixture === 'function'
             ? fixture({currencyCode, authorization: request.headers.authorization, variables: payload.variables ?? {}})
             : fixture;
-        response.setHeader('content-type', 'application/json');
         response.writeHead(data ? 200 : 400).end(JSON.stringify(data ? {data} : {errors: [{message: `Unknown fixture operation: ${operation}`}] }));
         return;
     }
