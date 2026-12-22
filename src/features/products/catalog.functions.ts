@@ -51,7 +51,7 @@ export const getRelatedProducts = createServerFn({ method: "GET" })
 					data.currentProductId,
 			)
 			.slice(0, 12);
-		return { products, currencyCode };
+		return { products };
 	});
 
 export const getProductPageData = createServerFn({ method: "GET" })
@@ -92,7 +92,6 @@ export const getProductPageData = createServerFn({ method: "GET" })
 					...product,
 					optionGroups: getDisplayOptionGroups(product),
 				},
-				currencyCode,
 			},
 		};
 	});

@@ -16,5 +16,9 @@
   "Cart_remove": "Entfernen",
   "Cart_enterCode": "Code eingeben",
   "Cart_apply": "Einlösen",
-  "Cart_sku": "Art.-Nr.: {sku}"
+  "Cart_sku": "Art.-Nr.: {sku}",
+  "Cart_notPurchasable_unavailable": "Nicht mehr verfügbar",
+  "Cart_notPurchasable_priceOnRequest": "Preis auf Anfrage",
+  "Cart_notPurchasable_outOfStock": "Nicht vorrätig",
+  "Cart_unpurchasableLinesNotice": "Einige Artikel in Ihrem Warenkorb waren bei der letzten Prüfung nicht verfügbar. Entfernen Sie sie, falls Sie nicht zur Kasse gehen können."
 }

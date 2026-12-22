@@ -33,6 +33,11 @@ test('the purchase bar falls back to the lowest variant price', () => {
     assert.equal(getLowestVariantPrice([]), null);
 });
 
+test('the lowest variant price ignores variants without a price', () => {
+    assert.equal(getLowestVariantPrice([{priceWithTax: null}, {priceWithTax: 1900}]), 1900);
+    assert.equal(getLowestVariantPrice([{priceWithTax: null}]), null);
+});
+
 test('one purchase action is exposed per breakpoint', async () => {
     const source = await readFile(productInfoPath, 'utf8');
 

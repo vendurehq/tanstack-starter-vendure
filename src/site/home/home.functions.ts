@@ -30,6 +30,6 @@ export const getHomeData = createServerFn({ method: "GET" }).handler(
 				return { products: result.data.search.items };
 			},
 		});
-		return { ...data, currencyCode: currency };
+		return data;
 	},
 );

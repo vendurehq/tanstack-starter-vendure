@@ -23,7 +23,11 @@ interface ProductInfoProps {
             name: string;
             sku: string;
             priceWithTax: number | null;
-            stockLevel: string;
+            currencyCode: string;
+            purchasable: {
+                isPurchasable: boolean;
+                reason: 'UNAVAILABLE' | 'PRICE_ON_REQUEST' | 'OUT_OF_STOCK' | null;
+            };
             options: Array<{
                 id: string;
                 code: string;
@@ -48,10 +52,9 @@ interface ProductInfoProps {
         }>;
     };
     searchParams: { [key: string]: string | string[] | undefined };
-    currencyCode: string;
 }
 
-export function ProductInfo({product, searchParams, currencyCode}: ProductInfoProps) {
+export function ProductInfo({product, searchParams}: ProductInfoProps) {
     const t = useTranslations('Product');
     const pathname = usePathname();
     const router = useRouter();
@@ -148,11 +151,17 @@ export function ProductInfo({product, searchParams, currencyCode}: ProductInfoPr
         });
     };
 
-    const isInStock = selectedVariant && selectedVariant.stockLevel !== 'OUT_OF_STOCK';
-    // A variant without a price cannot be bought in the current Market.
+    // Whether the variant can be bought is the server's decision. The price is only for display.
+    const canAddToCart = selectedVariant?.purchasable.isPurchasable === true;
+    const notPurchasableReason = selectedVariant?.purchasable.reason ?? null;
     const price = selectedVariant?.priceWithTax ?? null;
-    const isUnavailable = selectedVariant != null && price === null;
-    const canAddToCart = price !== null && isInStock;
+    // All variants of one response share the currency of the Market.
+    const currencyCode = product.variants[0]?.currencyCode;
+    const notPurchasableLabel = notPurchasableReason === 'OUT_OF_STOCK'
+        ? t('outOfStock')
+        : notPurchasableReason === 'PRICE_ON_REQUEST'
+            ? t('priceOnRequest')
+            : t('unavailable');
 
     const selectedOptionNames = getSelectedOptionNames(product.optionGroups, selectedOptions);
     const lowestVariantPrice = getLowestVariantPrice(product.variants);
@@ -167,10 +176,8 @@ export function ProductInfo({product, searchParams, currencyCode}: ProductInfoPr
             ? t('adding')
             : !selectedVariant && product.optionGroups.length > 0
                 ? t('selectOptions')
-                : isUnavailable
-                    ? t('unavailable')
-                    : !isInStock
-                        ? t('outOfStock')
+                : selectedVariant && !canAddToCart
+                    ? notPurchasableLabel
                     : t('addToCart');
 
     return (
@@ -229,9 +236,9 @@ export function ProductInfo({product, searchParams, currencyCode}: ProductInfoPr
             )}
 
             {/* Stock Status */}
-            {selectedVariant && !isUnavailable && (
+            {(canAddToCart || notPurchasableReason === 'OUT_OF_STOCK') && (
                 <div className="text-sm">
-                    {isInStock ? (
+                    {canAddToCart ? (
                         <span className="inline-flex items-center gap-1.5 text-green-600 font-medium">
                             <span className="h-2 w-2 rounded-full bg-green-600" />
                             {t('inStock')}

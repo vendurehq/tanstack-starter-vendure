@@ -21,9 +21,10 @@ Vendure 4 replaces Channels with Stores, Markets and SalesChannels. The storefro
 ## Invariants
 
 - The SalesChannel header `vendure-sales-channel-token` is sent only when `VENDURE_SALES_CHANNEL_TOKEN` is set.
-- The currency of every price is `activeScope.market.currencyCode`. No `currencyCode` request parameter is sent.
+- The currency of a price comes from the query that returns the price. `activeScope.market.currencyCode` is used where there is no price. No `currencyCode` request parameter is sent.
 - The Store, Market and SalesChannel are looked up only in `src/platform/vendure/scope.ts`.
-- A variant without a price cannot be added to the cart.
+- `ProductVariant.purchasable` decides whether a variant can be added to the cart.
+- A cart line with a `notPurchasableReason` is marked, with a notice in the cart. The mark is from the server's last check, so checkout stays open. An `OrderLinesNotPurchasableError` sends the customer to the cart.
 - Every GraphQL document is valid against `schemas/shop-api.graphql`.
 
 ## Integration guidance
@@ -38,6 +39,8 @@ Removed source:
 - `src/features/currency/` and the currency picker. This supersedes the currency parts of earlier upgrade notes. `storefrontContextMiddleware` moved to `src/platform/middleware/storefront-context.ts` and now provides only `locale`.
 - `getActiveChannel()` and `src/platform/vendure/channel*.ts`. Use `getActiveScope()` or `getActiveCurrencyCode()`.
 - `Navbar`, `MobileNav` and `MobilePreferences` no longer take `availableCurrencyCodes` or `activeCurrencyCode`.
+
+`ProductCard`, `ProductCarousel`, `RelatedProducts`, `FeaturedProducts` and `ProductInfo` no longer take `currencyCode`. The page data and `SearchProductsData` no longer contain it. The `ProductCard` fragment and the variants of `GetProductDetail` select it.
 
 In your own GraphQL documents and code:
 

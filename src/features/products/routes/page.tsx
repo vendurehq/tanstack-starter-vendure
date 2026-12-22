@@ -35,7 +35,7 @@ export default function ProductDetailPage({
 	searchParams: Record<string, string | undefined>;
 }) {
 	const t = useTranslations("Product");
-	const { product, primaryCollection, productForDisplay, currencyCode } = data;
+	const { product, primaryCollection, productForDisplay } = data;
 	// A cart change re-runs this route's loader, which hands over a new pending promise.
 	// Deferring it keeps the current related products on screen until the new ones arrive.
 	const relatedProducts = useDeferredValue(latestRelatedProducts);
@@ -85,7 +85,6 @@ export default function ProductDetailPage({
 						<ProductInfo
 							product={productForDisplay}
 							searchParams={searchParams}
-							currencyCode={currencyCode}
 						/>
 					</div>
 				</div>
@@ -150,12 +149,7 @@ export default function ProductDetailPage({
 			    the pending promise suspends the whole route into its loading skeleton. */}
 			<Suspense fallback={null}>
 				<Await promise={relatedProducts}>
-					{({ products, currencyCode: relatedCurrencyCode }) => (
-						<RelatedProducts
-							products={products}
-							currencyCode={relatedCurrencyCode}
-						/>
-					)}
+					{({ products }) => <RelatedProducts products={products} />}
 				</Await>
 			</Suspense>
 		</div>

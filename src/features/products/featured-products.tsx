@@ -7,10 +7,8 @@ import type { FragmentOf } from "@/platform/vendure/graphql";
 
 export function FeaturedProducts({
 	products,
-	currencyCode,
 }: {
 	products: Array<FragmentOf<typeof ProductCardFragment>>;
-	currencyCode: string;
 }) {
 	const t = useTranslations("Product");
 	return (
@@ -18,7 +16,6 @@ export function FeaturedProducts({
 			<ProductCarousel
 				title={t("featuredProducts")}
 				products={products}
-				currencyCode={currencyCode}
 			/>
 			<div className="container mx-auto px-4 -mt-6 mb-8">
 				<div className="flex justify-center">

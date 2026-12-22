@@ -5,6 +5,7 @@ export const ProductCardFragment = graphql(`
         productId
         productName
         slug
+        currencyCode
         productAsset {
             id
             preview
@@ -38,7 +39,11 @@ export const GetProductDetailQuery = graphql(`
                 name
                 sku
                 priceWithTax
-                stockLevel
+                currencyCode
+                purchasable {
+                    isPurchasable
+                    reason
+                }
                 options {
                     id
                     code

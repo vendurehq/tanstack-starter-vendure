@@ -20,7 +20,10 @@ export async function getActiveScope() {
 	});
 }
 
-/** A Market has exactly one currency: all prices of the request are in it. */
+/**
+ * The currency of the Market, for places without a price. The scope is cached, so
+ * a price takes its `currencyCode` from the query that returns it.
+ */
 export async function getActiveCurrencyCode(): Promise<string> {
 	return (await getActiveScope()).market.currencyCode;
 }

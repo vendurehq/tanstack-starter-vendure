@@ -1,4 +1,4 @@
-import {expect, test} from '@playwright/test';
+import {type BrowserContext, expect, test} from '@playwright/test';
 
 test('navbar search input accepts keyboard input', async ({page}) => {
     await page.goto('/en/search?q=shoe');
@@ -103,10 +103,48 @@ test('client navigation settles after loading route server functions', async ({p
     expect(serverFunctionRequests.length).toBeLessThanOrEqual(2);
 });
 
-test('prices use the currency of the active Market', async ({page}) => {
+test('prices use the currency of the query that returns them', async ({page}) => {
     await page.goto('/en/search?q=shoe');
     await expect(page.getByRole('link', {name: /Fixture Shoe/})).toContainText('€12.34');
     await expect(page.getByRole('button', {name: 'Switch currency'})).toHaveCount(0);
+});
+
+test('a variant without a price is on request and cannot be added', async ({page}) => {
+    await page.goto('/en/product/fixture-price-on-request');
+
+    const button = page.getByRole('button', {name: 'Price on request'});
+    await expect(button).toBeDisabled();
+    await expect(page.getByRole('button', {name: 'Add to Cart'})).toHaveCount(0);
+});
+
+async function useCart(context: BrowserContext, token: string) {
+    await context.addCookies([{name: 'vendure-auth-token', value: token, url: 'http://127.0.0.1:3000'}]);
+}
+
+test('a line that could not be bought is marked and checkout stays open', async ({page, context}) => {
+    await useCart(context, 'blocked-cart');
+    await page.goto('/en/cart');
+
+    await expect(page.getByText('No longer available')).toBeVisible();
+    await expect(page.getByRole('alert')).toContainText('not available when we last checked');
+    await expect(page.getByRole('button', {name: 'Proceed to Checkout'})).toBeEnabled();
+
+    // A failed coupon removal is reported and the coupon stays.
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', {name: 'Remove', exact: true}).click();
+    await expect(page.getByText('Unable to update cart')).toBeVisible();
+    await expect(page.getByText('FIXTURE10')).toBeVisible();
+});
+
+test('a checkout with lines that cannot be bought returns to the cart', async ({page, context}) => {
+    await useCart(context, 'blocked-checkout');
+    await page.goto('/en/checkout');
+    await page.waitForLoadState('networkidle');
+
+    await page.getByRole('button', {name: 'Continue to review'}).click();
+    await page.getByRole('button', {name: 'Place Order', exact: true}).click();
+
+    await expect(page).toHaveURL(/\/en\/cart/);
 });
 
 test('account navigation is guarded and the API route is never localized', async ({page, request}) => {

@@ -34,6 +34,10 @@ async function transitionOrderToArrangingPayment() {
 	);
 	if (result.token) setAuthToken(result.token);
 	const error = result.data.transitionOrderToState;
+	// The cart marks the lines and explains what to do.
+	if (error?.__typename === "OrderLinesNotPurchasableError") {
+		throw redirect({ to: "/cart" });
+	}
 	if (error && error.__typename !== "Order") {
 		console.error(
 			"Failed to transition order state",

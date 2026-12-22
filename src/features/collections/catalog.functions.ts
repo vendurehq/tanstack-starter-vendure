@@ -5,7 +5,6 @@ import { buildSearchInput } from "@/features/search/search-helpers";
 import { getLocale } from "@/paraglide/runtime";
 import { catalogSearchSchema } from "@/platform/tanstack/search";
 import { queryOnServer } from "@/platform/vendure/api.server";
-import { getActiveCurrencyCode } from "@/platform/vendure/scope";
 import { GetCollectionPageQuery } from "./graphql";
 
 const collectionPageSchema = catalogSearchSchema.extend({
@@ -16,7 +15,6 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
 	.validator(collectionPageSchema)
 	.handler(async ({ data }) => {
 		const locale = getLocale();
-		const currencyCode = await getActiveCurrencyCode();
 		const productData = await queryOnServer(
 			GetCollectionPageQuery,
 			{
@@ -39,6 +37,6 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
 				image: collection.featuredAsset?.preview ?? null,
 			},
 			// Only expose the query data; the raw result may carry a session token
-			productData: { data: productData.data, currencyCode },
+			productData: { data: productData.data },
 		};
 	});
