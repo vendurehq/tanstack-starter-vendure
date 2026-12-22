@@ -26,6 +26,7 @@ test('Vendure transport reads request-time configuration and sends channel/langu
         });
         assert.equal(result.token, 'next-token');
         assert.equal(captured.init.headers.get('vendure-token'), 'channel-token');
+        assert.equal(captured.init.method, 'GET');
         assert.match(captured.url, /languageCode=de/);
         assert.match(captured.url, /currencyCode=EUR/);
     } finally {

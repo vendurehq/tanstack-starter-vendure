@@ -5,8 +5,7 @@ import { logAndThrowPublicError } from "../errors.server.ts";
 import { getAuthToken } from "./auth-token.server.ts";
 import { fetchQuery } from "./persisted-query.server.ts";
 
-const OPERATION_NAME_PATTERN =
-	/\b(query|mutation)\s+([A-Za-z_][A-Za-z0-9_]*)/;
+const OPERATION_NAME_PATTERN = /\b(query|mutation)\s+([A-Za-z_][A-Za-z0-9_]*)/;
 
 // Registered by src/config/shop-operations.ts at server startup. Requests are
 // only forwarded to Vendure when their document text exactly matches a
