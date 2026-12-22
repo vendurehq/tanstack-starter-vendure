@@ -13,8 +13,6 @@ export function LocaleLayout({ children }: { children: ReactNode }) {
 		<ThemeProvider>
 			<Navbar
 				collections={shell.collections}
-				availableCurrencyCodes={shell.availableCurrencyCodes}
-				activeCurrencyCode={shell.activeCurrencyCode}
 				personalized={shell.personalized}
 			/>
 			{children}

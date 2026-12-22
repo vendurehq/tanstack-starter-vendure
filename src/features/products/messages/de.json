@@ -1,6 +1,7 @@
 {
   "Product_inStock": "Auf Lager",
   "Product_outOfStock": "Nicht verfügbar",
+  "Product_unavailable": "Nicht verfügbar",
   "Product_addToCart": "In den Warenkorb",
   "Product_addedToCart": "Hinzugefügt",
   "Product_adding": "Wird hinzugefügt...",

@@ -60,7 +60,7 @@ export function ProductCard({
 					{product.productName}
 				</h3>
 				<p className="text-lg font-bold tracking-tight">
-					{product.priceWithTax.__typename === "PriceRange" ? (
+					{product.priceWithTax?.__typename === "PriceRange" ? (
 						product.priceWithTax.min !== product.priceWithTax.max ? (
 							<>
 								<span className="text-xs font-normal text-muted-foreground mr-1">
@@ -77,7 +77,7 @@ export function ProductCard({
 								currencyCode={currencyCode}
 							/>
 						)
-					) : product.priceWithTax.__typename === "SinglePrice" ? (
+					) : product.priceWithTax?.__typename === "SinglePrice" ? (
 						<Price
 							value={product.priceWithTax.value}
 							currencyCode={currencyCode}

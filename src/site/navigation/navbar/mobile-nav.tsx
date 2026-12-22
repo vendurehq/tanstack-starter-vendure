@@ -26,8 +26,6 @@ interface Collection {
 
 interface MobileNavProps {
     collections: Collection[];
-    availableCurrencyCodes: string[];
-    activeCurrencyCode: string;
     personalized: Promise<Awaited<ReturnType<typeof getPersonalizedShellData>>>;
 }
 
@@ -36,8 +34,6 @@ const rowClassName =
 
 export function MobileNav({
     collections,
-    availableCurrencyCodes,
-    activeCurrencyCode,
     personalized,
 }: MobileNavProps) {
     const t = useTranslations('Navigation');
@@ -188,11 +184,8 @@ export function MobileNav({
                         </nav>
                     </div>
 
-                    {/* Language, currency and theme */}
-                    <MobilePreferences
-                        availableCurrencyCodes={availableCurrencyCodes}
-                        activeCurrencyCode={activeCurrencyCode}
-                    />
+                    {/* Language and theme */}
+                    <MobilePreferences />
                 </div>
             </SheetContent>
         </Sheet>

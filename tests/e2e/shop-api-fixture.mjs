@@ -1,49 +1,25 @@
 import {createServer} from 'node:http';
 
-const activeOrderCurrencies = new Map();
-
 const responses = {
-    GetActiveChannel: {activeChannel: {
-        id: 'channel-1', code: 'default', defaultLanguageCode: 'en',
-        availableLanguageCodes: ['en', 'de'], defaultCurrencyCode: 'EUR', availableCurrencyCodes: ['EUR', 'USD'],
+    GetActiveScope: {activeScope: {
+        store: {id: 'store-1', code: 'default', defaultLanguageCode: 'en'},
+        market: {
+            id: 'market-1', code: 'default', currencyCode: 'EUR',
+            defaultLanguageCode: 'en', availableLanguageCodes: ['en', 'de'],
+        },
+        salesChannel: {id: 'sales-channel-1', code: 'default'},
     }},
     GetActiveCustomer: {activeCustomer: null},
     GetTopCollections: {collections: {items: []}},
-    SearchProducts: ({currencyCode}) => ({search: {
+    SearchProducts: {search: {
         totalItems: 1,
         items: [{
             productId: 'product-1', productName: 'Fixture Shoe', slug: 'fixture-shoe', productAsset: null,
-            priceWithTax: {__typename: 'SinglePrice', value: currencyCode === 'USD' ? 5678 : 1234},
-            // Search indexes may retain the channel currency; the request context is authoritative for display.
-            currencyCode: 'EUR',
+            priceWithTax: {__typename: 'SinglePrice', value: 1234},
         }],
         facetValues: [],
-    }}),
-    GetActiveOrder: ({authorization}) => {
-        const currencyCode = activeOrderCurrencies.get(authorization) ?? 'EUR';
-        return {activeOrder: authorization ? {
-            id: 'order-1', code: 'ORDER-1', state: 'AddingItems', totalQuantity: 1,
-            subTotal: currencyCode === 'USD' ? 5678 : 1234,
-            subTotalWithTax: currencyCode === 'USD' ? 5678 : 1234,
-            shipping: 0, shippingWithTax: 0,
-            total: currencyCode === 'USD' ? 5678 : 1234,
-            totalWithTax: currencyCode === 'USD' ? 5678 : 1234,
-            currencyCode, couponCodes: [], discounts: [],
-            lines: [{
-                id: 'line-1', unitPriceWithTax: currencyCode === 'USD' ? 5678 : 1234,
-                quantity: 1, linePriceWithTax: currencyCode === 'USD' ? 5678 : 1234,
-                productVariant: {
-                    id: 'variant-1', name: 'Fixture Shoe', sku: 'FIXTURE-SHOE',
-                    product: {id: 'product-1', name: 'Fixture Shoe', slug: 'fixture-shoe', featuredAsset: null},
-                },
-            }],
-        } : null};
-    },
-    SetCurrencyCodeForOrder: ({authorization, variables}) => {
-        const currencyCode = variables.currencyCode;
-        activeOrderCurrencies.set(authorization, currencyCode);
-        return {setCurrencyCodeForOrder: {__typename: 'Order', id: 'order-1', currencyCode}};
-    },
+    }},
+    GetActiveOrder: {activeOrder: null},
     GetActiveOrderForCheckout: {activeOrder: null},
     GetProductDetail: ({variables}) => ({product: variables.slug === 'fixture-without-collection' ? {
         id: 'product-without-collection', name: 'Fixture Without Collection',
@@ -72,10 +48,9 @@ createServer(async (request, response) => {
         const payload = JSON.parse(body);
         const query = payload.query ?? '';
         const operation = query.match(/\b(?:query|mutation)\s+([A-Za-z_][A-Za-z0-9_]*)/)?.[1];
-        const currencyCode = new URL(request.url, 'http://127.0.0.1:3900').searchParams.get('currencyCode') ?? 'EUR';
         const fixture = responses[operation];
         const data = typeof fixture === 'function'
-            ? fixture({currencyCode, authorization: request.headers.authorization, variables: payload.variables ?? {}})
+            ? fixture({variables: payload.variables ?? {}})
             : fixture;
         response.setHeader('content-type', 'application/json');
         response.writeHead(data ? 200 : 400).end(JSON.stringify(data ? {data} : {errors: [{message: `Unknown fixture operation: ${operation}`}] }));

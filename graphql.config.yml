@@ -1,2 +1,1 @@
-schema:
-  - https://readonlydemo.vendure.io/shop-api
+schema: ./schemas/shop-api.graphql

@@ -2,10 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { truncateDescription } from "@/config/metadata";
 import { GetCollectionProductsQuery } from "@/features/collections/graphql";
-import { getActiveCurrencyCodeOnServer } from "@/features/currency/active-currency.server";
 import { getLocale } from "@/paraglide/runtime";
 import { cachedPublicData } from "@/platform/cache/public-cache";
 import { queryOnServer } from "@/platform/vendure/api.server";
+import { getActiveCurrencyCode } from "@/platform/vendure/scope";
 import { readFragment } from "@/platform/vendure/graphql";
 import { GetProductDetailQuery, ProductCardFragment } from "./graphql";
 import { getDisplayOptionGroups } from "./product-options";
@@ -19,7 +19,7 @@ export const getRelatedProducts = createServerFn({ method: "GET" })
 	)
 	.handler(async ({ data }) => {
 		const locale = getLocale();
-		const currencyCode = await getActiveCurrencyCodeOnServer();
+		const currencyCode = await getActiveCurrencyCode();
 		const items = await cachedPublicData({
 			key: `related-products:${data.collectionSlug}:${locale}:${currencyCode}`,
 			tags: [
@@ -38,7 +38,7 @@ export const getRelatedProducts = createServerFn({ method: "GET" })
 							groupByProduct: true,
 						},
 					},
-					{ languageCode: locale, currencyCode },
+					{ languageCode: locale },
 				);
 				return result.data.search.items;
 			},
@@ -58,7 +58,7 @@ export const getProductPageData = createServerFn({ method: "GET" })
 	.validator(z.object({ slug: z.string().min(1) }))
 	.handler(async ({ data }) => {
 		const locale = getLocale();
-		const currencyCode = await getActiveCurrencyCodeOnServer();
+		const currencyCode = await getActiveCurrencyCode();
 		const result = await cachedPublicData({
 			key: `product:detail:${data.slug}:${locale}:${currencyCode}`,
 			tags: [`product-${data.slug}-${locale}-${currencyCode}`],
@@ -68,7 +68,7 @@ export const getProductPageData = createServerFn({ method: "GET" })
 					await queryOnServer(
 						GetProductDetailQuery,
 						{ slug: data.slug },
-						{ languageCode: locale, currencyCode },
+						{ languageCode: locale },
 					)
 				).data,
 		});

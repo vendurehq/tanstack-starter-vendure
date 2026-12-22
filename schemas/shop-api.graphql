@@ -1,0 +1,4875 @@
+"""
+A string input field marked with this directive must not be empty or whitespace-only when it is provided
+in the arguments of a mutation. Query arguments are not checked.
+"""
+directive @nonBlank on INPUT_FIELD_DEFINITION
+
+type ActiveImpersonation {
+  """
+  The first and last name of the Administrator who is logged in as the Customer
+  """
+  administratorName: String!
+
+  """The time at which the session ends"""
+  expiresAt: DateTime!
+}
+
+union ActiveOrderResult = NoActiveOrderError | Order | OrderModificationError
+
+"""
+The scope of a Shop API request. The Admin API's ActiveScope adds the Seller and the global scope,
+which a Shop API request never has.
+
+Since 4.0.0
+"""
+type ActiveScope {
+  market: Market!
+  salesChannel: SalesChannel!
+  store: Store!
+}
+
+input AddItemInput {
+  productVariantId: ID!
+  quantity: Int!
+
+  """
+  The Seller whose offer to buy, which needs its LISTED Listing of the variant in the Store. Leave it out for the shop's own offer. Since 4.0.0
+  """
+  sellerId: ID
+}
+
+union AddPaymentToOrderResult = IneligiblePaymentMethodError | NoActiveOrderError | Order | OrderPaymentStateError | OrderStateTransitionError | PaymentDeclinedError | PaymentFailedError
+
+type Address implements Node {
+  city: String
+  company: String
+  country: Country!
+  createdAt: DateTime!
+  customFields: JSON
+  defaultBillingAddress: Boolean
+  defaultShippingAddress: Boolean
+  fullName: String
+  id: ID!
+  phoneNumber: String
+  postalCode: String
+  province: String
+  streetLine1: String!
+  streetLine2: String
+  updatedAt: DateTime!
+}
+
+type Adjustment {
+  adjustmentSource: String!
+  amount: Money!
+  data: JSON
+  description: String!
+  type: AdjustmentType!
+}
+
+enum AdjustmentType {
+  DISTRIBUTED_ORDER_PROMOTION
+  OTHER
+  PROMOTION
+}
+
+"""
+Returned when attempting to set the Customer for an Order when already logged in.
+"""
+type AlreadyLoggedInError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+union ApplyCouponCodeResult = CouponCodeExpiredError | CouponCodeInvalidError | CouponCodeLimitError | Order | OrderModificationError
+
+type Asset implements Node {
+  createdAt: DateTime!
+  customFields: JSON
+  fileSize: Int!
+  focalPoint: Coordinate
+  height: Int!
+  id: ID!
+  languageCode: LanguageCode!
+  mimeType: String!
+  name: String!
+  preview: String!
+  source: String!
+  tags: [Tag!]!
+  translations: [AssetTranslation!]!
+  type: AssetType!
+  updatedAt: DateTime!
+  width: Int!
+}
+
+type AssetList implements PaginatedList {
+  items: [Asset!]!
+  totalItems: Int!
+}
+
+type AssetTranslation {
+  createdAt: DateTime!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  updatedAt: DateTime!
+}
+
+enum AssetType {
+  BINARY
+  IMAGE
+  VIDEO
+}
+
+input AuthenticationInput {
+  native: NativeAuthInput
+}
+
+type AuthenticationMethod implements Node {
+  createdAt: DateTime!
+  id: ID!
+  strategy: String!
+  updatedAt: DateTime!
+}
+
+union AuthenticationResult = CurrentUser | InvalidCredentialsError | NotVerifiedError
+
+type BooleanCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
+  description: [LocalizedString!]
+  internal: Boolean
+  label: [LocalizedString!]
+  list: Boolean!
+  name: String!
+  nullable: Boolean
+  readonly: Boolean
+  requiresPermission: [Permission!]
+  scope: CustomFieldScope!
+  secret: Boolean
+  type: String!
+  ui: JSON
+}
+
+"""Operators for filtering on a list of Boolean fields"""
+input BooleanListOperators {
+  inList: Boolean!
+}
+
+"""Operators for filtering on a Boolean field"""
+input BooleanOperators {
+  eq: Boolean
+  isNull: Boolean
+}
+
+type BooleanStructFieldConfig implements StructField {
+  description: [LocalizedString!]
+  label: [LocalizedString!]
+  list: Boolean!
+  name: String!
+  type: String!
+  ui: JSON
+}
+
+"""The unit price of a ProductVariant for the active Customer"""
+type BuyerPrice {
+  """The price of a single unit, excluding tax"""
+  price: Money!
+
+  """The price of a single unit, including tax"""
+  priceWithTax: Money!
+
+  """The id of the ProductVariant that the price is for"""
+  productVariantId: ID!
+}
+
+"""
+The input of the `buyerPrices` query. When OrderLine custom fields are defined, it also has a
+`customFields` field, with the same input type as `addItemToOrder`.
+"""
+input BuyerPriceInput {
+  productVariantId: ID!
+  quantity: Int = 1
+
+  """
+  The Seller whose offer the price is for. Omit it for the shop's own offer. Since 4.0.0
+  """
+  sellerId: ID
+}
+
+"""What the active buyer may see of the catalog."""
+type BuyerVisibility {
+  """
+  A digest of what the buyer may see. Every buyer who sees the same catalog gets the same hash,
+  and every buyer who may see the whole catalog (a guest, for example) gets one shared hash. It
+  changes when what the buyer may see changes.
+  """
+  hash: String!
+
+  """Whether the buyer sees only part of the catalog"""
+  restricted: Boolean!
+}
+
+"""
+A positive amount on an OrderLine that is not part of its price, such as a
+deposit or an eco fee. It counts towards the prorated price of the line.
+"""
+type Charge implements PriceAdjustment {
+  adjustmentSource: String!
+  amount: Money!
+  amountWithTax: Money!
+  description: String!
+
+  """The tax of the charge, when it is taxed apart from its line"""
+  taxLines: [TaxLine!]
+}
+
+type Collection implements Node {
+  assets: [Asset!]!
+  breadcrumbs: [CollectionBreadcrumb!]!
+  children: [Collection!]
+  createdAt: DateTime!
+  customFields: JSON
+  description: String!
+  featuredAsset: Asset
+  filters: [ConfigurableOperation!]!
+  id: ID!
+  languageCode: LanguageCode
+  name: String!
+  parent: Collection
+  parentId: ID!
+  position: Int!
+  productVariantCount: Int!
+  productVariants(options: ProductVariantListOptions): ProductVariantList!
+  slug: String!
+  translations: [CollectionTranslation!]!
+  updatedAt: DateTime!
+}
+
+type CollectionBreadcrumb {
+  id: ID!
+  name: String!
+  slug: String!
+}
+
+input CollectionFilterParameter {
+  _and: [CollectionFilterParameter!]
+  _or: [CollectionFilterParameter!]
+  createdAt: DateOperators
+  description: StringOperators
+  id: IDOperators
+  languageCode: StringOperators
+  name: StringOperators
+  parentId: IDOperators
+  position: NumberOperators
+  productVariantCount: NumberOperators
+  slug: StringOperators
+  updatedAt: DateOperators
+}
+
+type CollectionList implements PaginatedList {
+  items: [Collection!]!
+  totalItems: Int!
+}
+
+input CollectionListOptions {
+  """Allows the results to be filtered"""
+  filter: CollectionFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: CollectionSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+  topLevelOnly: Boolean
+}
+
+"""
+Which Collections are present in the products returned
+by the search, and in what quantity.
+"""
+type CollectionResult {
+  collection: Collection!
+  count: Int!
+}
+
+input CollectionSortParameter {
+  createdAt: SortOrder
+  description: SortOrder
+  id: SortOrder
+  name: SortOrder
+  parentId: SortOrder
+  position: SortOrder
+  productVariantCount: SortOrder
+  slug: SortOrder
+  updatedAt: SortOrder
+}
+
+type CollectionTranslation {
+  createdAt: DateTime!
+  description: String!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  slug: String!
+  updatedAt: DateTime!
+}
+
+type ConfigArg {
+  name: String!
+  value: String!
+}
+
+type ConfigArgDefinition {
+  defaultValue: JSON
+  description: String
+  label: String
+  list: Boolean!
+  name: String!
+  required: Boolean!
+  secret: Boolean
+  type: String!
+  ui: JSON
+}
+
+input ConfigArgInput {
+  name: String!
+
+  """A JSON stringified representation of the actual value"""
+  value: String!
+}
+
+type ConfigurableOperation {
+  args: [ConfigArg!]!
+  code: String!
+}
+
+type ConfigurableOperationDefinition {
+  args: [ConfigArgDefinition!]!
+  code: String!
+  description: String!
+}
+
+input ConfigurableOperationInput {
+  arguments: [ConfigArgInput!]!
+  code: String!
+}
+
+type Coordinate {
+  x: Float!
+  y: Float!
+}
+
+"""
+A Country of the world which your shop operates in.
+
+The `code` field is typically a 2-character ISO code such as "GB", "US", "DE" etc. This code is used in certain inputs such as
+`UpdateAddressInput` and `CreateAddressInput` to specify the country.
+"""
+type Country implements Node & Region {
+  code: String!
+  createdAt: DateTime!
+  customFields: JSON
+  enabled: Boolean!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  parent: Region
+  parentId: ID
+  translations: [RegionTranslation!]!
+  type: String!
+  updatedAt: DateTime!
+}
+
+type CountryList implements PaginatedList {
+  items: [Country!]!
+  totalItems: Int!
+}
+
+"""Returned if the provided coupon code is invalid"""
+type CouponCodeExpiredError implements ErrorResult {
+  couponCode: String!
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""Returned if the provided coupon code is invalid"""
+type CouponCodeInvalidError implements ErrorResult {
+  couponCode: String!
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""Returned if the provided coupon code is invalid"""
+type CouponCodeLimitError implements ErrorResult {
+  couponCode: String!
+  errorCode: ErrorCode!
+  limit: Int!
+  message: String!
+}
+
+"""
+Input used to create an Address.
+
+The countryCode must correspond to a `code` property of a Country that has been defined in the
+Vendure server. The `code` property is typically a 2-character ISO code such as "GB", "US", "DE" etc.
+If an invalid code is passed, the mutation will fail.
+"""
+input CreateAddressInput {
+  city: String
+  company: String
+  countryCode: String!
+  customFields: JSON
+  defaultBillingAddress: Boolean
+  defaultShippingAddress: Boolean
+  fullName: String
+  phoneNumber: String
+  postalCode: String
+  province: String
+  streetLine1: String!
+  streetLine2: String
+}
+
+input CreateCustomerInput {
+  customFields: JSON
+  emailAddress: String!
+  firstName: String!
+  lastName: String!
+  phoneNumber: String
+  title: String
+}
+
+"""
+@description
+ISO 4217 currency code
+
+@docsCategory common
+"""
+enum CurrencyCode {
+  """United Arab Emirates dirham"""
+  AED
+
+  """Afghan afghani"""
+  AFN
+
+  """Albanian lek"""
+  ALL
+
+  """Armenian dram"""
+  AMD
+
+  """Netherlands Antillean guilder"""
+  ANG
+
+  """Angolan kwanza"""
+  AOA
+
+  """Argentine peso"""
+  ARS
+
+  """Australian dollar"""
+  AUD
+
+  """Aruban florin"""
+  AWG
+
+  """Azerbaijani manat"""
+  AZN
+
+  """Bosnia and Herzegovina convertible mark"""
+  BAM
+
+  """Barbados dollar"""
+  BBD
+
+  """Bangladeshi taka"""
+  BDT
+
+  """Bulgarian lev"""
+  BGN
+
+  """Bahraini dinar"""
+  BHD
+
+  """Burundian franc"""
+  BIF
+
+  """Bermudian dollar"""
+  BMD
+
+  """Brunei dollar"""
+  BND
+
+  """Boliviano"""
+  BOB
+
+  """Brazilian real"""
+  BRL
+
+  """Bahamian dollar"""
+  BSD
+
+  """Bhutanese ngultrum"""
+  BTN
+
+  """Botswana pula"""
+  BWP
+
+  """Belarusian ruble"""
+  BYN
+
+  """Belize dollar"""
+  BZD
+
+  """Canadian dollar"""
+  CAD
+
+  """Congolese franc"""
+  CDF
+
+  """Swiss franc"""
+  CHF
+
+  """Chilean peso"""
+  CLP
+
+  """Renminbi (Chinese) yuan"""
+  CNY
+
+  """Colombian peso"""
+  COP
+
+  """Costa Rican colon"""
+  CRC
+
+  """Cuban convertible peso"""
+  CUC
+
+  """Cuban peso"""
+  CUP
+
+  """Cape Verde escudo"""
+  CVE
+
+  """Czech koruna"""
+  CZK
+
+  """Djiboutian franc"""
+  DJF
+
+  """Danish krone"""
+  DKK
+
+  """Dominican peso"""
+  DOP
+
+  """Algerian dinar"""
+  DZD
+
+  """Egyptian pound"""
+  EGP
+
+  """Eritrean nakfa"""
+  ERN
+
+  """Ethiopian birr"""
+  ETB
+
+  """Euro"""
+  EUR
+
+  """Fiji dollar"""
+  FJD
+
+  """Falkland Islands pound"""
+  FKP
+
+  """Pound sterling"""
+  GBP
+
+  """Georgian lari"""
+  GEL
+
+  """Ghanaian cedi"""
+  GHS
+
+  """Gibraltar pound"""
+  GIP
+
+  """Gambian dalasi"""
+  GMD
+
+  """Guinean franc"""
+  GNF
+
+  """Guatemalan quetzal"""
+  GTQ
+
+  """Guyanese dollar"""
+  GYD
+
+  """Hong Kong dollar"""
+  HKD
+
+  """Honduran lempira"""
+  HNL
+
+  """Croatian kuna"""
+  HRK
+
+  """Haitian gourde"""
+  HTG
+
+  """Hungarian forint"""
+  HUF
+
+  """Indonesian rupiah"""
+  IDR
+
+  """Israeli new shekel"""
+  ILS
+
+  """Indian rupee"""
+  INR
+
+  """Iraqi dinar"""
+  IQD
+
+  """Iranian rial"""
+  IRR
+
+  """Icelandic króna"""
+  ISK
+
+  """Jamaican dollar"""
+  JMD
+
+  """Jordanian dinar"""
+  JOD
+
+  """Japanese yen"""
+  JPY
+
+  """Kenyan shilling"""
+  KES
+
+  """Kyrgyzstani som"""
+  KGS
+
+  """Cambodian riel"""
+  KHR
+
+  """Comoro franc"""
+  KMF
+
+  """North Korean won"""
+  KPW
+
+  """South Korean won"""
+  KRW
+
+  """Kuwaiti dinar"""
+  KWD
+
+  """Cayman Islands dollar"""
+  KYD
+
+  """Kazakhstani tenge"""
+  KZT
+
+  """Lao kip"""
+  LAK
+
+  """Lebanese pound"""
+  LBP
+
+  """Sri Lankan rupee"""
+  LKR
+
+  """Liberian dollar"""
+  LRD
+
+  """Lesotho loti"""
+  LSL
+
+  """Libyan dinar"""
+  LYD
+
+  """Moroccan dirham"""
+  MAD
+
+  """Moldovan leu"""
+  MDL
+
+  """Malagasy ariary"""
+  MGA
+
+  """Macedonian denar"""
+  MKD
+
+  """Myanmar kyat"""
+  MMK
+
+  """Mongolian tögrög"""
+  MNT
+
+  """Macanese pataca"""
+  MOP
+
+  """Mauritanian ouguiya"""
+  MRU
+
+  """Mauritian rupee"""
+  MUR
+
+  """Maldivian rufiyaa"""
+  MVR
+
+  """Malawian kwacha"""
+  MWK
+
+  """Mexican peso"""
+  MXN
+
+  """Malaysian ringgit"""
+  MYR
+
+  """Mozambican metical"""
+  MZN
+
+  """Namibian dollar"""
+  NAD
+
+  """Nigerian naira"""
+  NGN
+
+  """Nicaraguan córdoba"""
+  NIO
+
+  """Norwegian krone"""
+  NOK
+
+  """Nepalese rupee"""
+  NPR
+
+  """New Zealand dollar"""
+  NZD
+
+  """Omani rial"""
+  OMR
+
+  """Panamanian balboa"""
+  PAB
+
+  """Peruvian sol"""
+  PEN
+
+  """Papua New Guinean kina"""
+  PGK
+
+  """Philippine peso"""
+  PHP
+
+  """Pakistani rupee"""
+  PKR
+
+  """Polish złoty"""
+  PLN
+
+  """Paraguayan guaraní"""
+  PYG
+
+  """Qatari riyal"""
+  QAR
+
+  """Romanian leu"""
+  RON
+
+  """Serbian dinar"""
+  RSD
+
+  """Russian ruble"""
+  RUB
+
+  """Rwandan franc"""
+  RWF
+
+  """Saudi riyal"""
+  SAR
+
+  """Solomon Islands dollar"""
+  SBD
+
+  """Seychelles rupee"""
+  SCR
+
+  """Sudanese pound"""
+  SDG
+
+  """Swedish krona/kronor"""
+  SEK
+
+  """Singapore dollar"""
+  SGD
+
+  """Saint Helena pound"""
+  SHP
+
+  """Sierra Leonean leone"""
+  SLL
+
+  """Somali shilling"""
+  SOS
+
+  """Surinamese dollar"""
+  SRD
+
+  """South Sudanese pound"""
+  SSP
+
+  """São Tomé and Príncipe dobra"""
+  STN
+
+  """Salvadoran colón"""
+  SVC
+
+  """Syrian pound"""
+  SYP
+
+  """Swazi lilangeni"""
+  SZL
+
+  """Thai baht"""
+  THB
+
+  """Tajikistani somoni"""
+  TJS
+
+  """Turkmenistan manat"""
+  TMT
+
+  """Tunisian dinar"""
+  TND
+
+  """Tongan paʻanga"""
+  TOP
+
+  """Turkish lira"""
+  TRY
+
+  """Trinidad and Tobago dollar"""
+  TTD
+
+  """New Taiwan dollar"""
+  TWD
+
+  """Tanzanian shilling"""
+  TZS
+
+  """Ukrainian hryvnia"""
+  UAH
+
+  """Ugandan shilling"""
+  UGX
+
+  """United States dollar"""
+  USD
+
+  """Uruguayan peso"""
+  UYU
+
+  """Uzbekistan som"""
+  UZS
+
+  """Venezuelan bolívar soberano"""
+  VES
+
+  """Vietnamese đồng"""
+  VND
+
+  """Vanuatu vatu"""
+  VUV
+
+  """Samoan tala"""
+  WST
+
+  """CFA franc BEAC"""
+  XAF
+
+  """East Caribbean dollar"""
+  XCD
+
+  """CFA franc BCEAO"""
+  XOF
+
+  """CFP franc (franc Pacifique)"""
+  XPF
+
+  """Yemeni rial"""
+  YER
+
+  """South African rand"""
+  ZAR
+
+  """Zambian kwacha"""
+  ZMW
+
+  """Zimbabwean dollar"""
+  ZWL
+}
+
+type CurrentUser {
+  id: ID!
+  identifier: String!
+
+  """The permissions the user holds globally, per Store and per Seller."""
+  scopes: CurrentUserScopes!
+}
+
+"""
+The permissions of a user, grouped by the scope of the role assignments which grant them.
+"""
+type CurrentUserScopes {
+  """
+  The permissions the user holds globally: in every Store and for every Seller, including those created later.
+  """
+  global: [Permission!]!
+
+  """
+  The permissions the user holds for single Sellers, in addition to the global ones. Only the permissions which apply for a Seller are listed.
+  """
+  sellers: [CurrentUserSellerPermissions!]!
+
+  """
+  The permissions the user holds in single Stores, in addition to the global ones. Only the permissions which apply in a Store are listed.
+  """
+  stores: [CurrentUserStorePermissions!]!
+}
+
+type CurrentUserSellerPermissions {
+  permissions: [Permission!]!
+  sellerId: ID!
+}
+
+type CurrentUserStorePermissions {
+  permissions: [Permission!]!
+  storeId: ID!
+}
+
+interface CustomField {
+  deprecated: Boolean
+  deprecationReason: String
+  description: [LocalizedString!]
+  internal: Boolean
+  label: [LocalizedString!]
+  list: Boolean!
+  name: String!
+  nullable: Boolean
+  readonly: Boolean
+  requiresPermission: [Permission!]
+  scope: CustomFieldScope!
+  secret: Boolean
+  type: String!
+  ui: JSON
+}
+
+union CustomFieldConfig = BooleanCustomFieldConfig | DateTimeCustomFieldConfig | FloatCustomFieldConfig | IntCustomFieldConfig | LocaleStringCustomFieldConfig | LocaleTextCustomFieldConfig | RelationCustomFieldConfig | StringCustomFieldConfig | StructCustomFieldConfig | TextCustomFieldConfig
+
+"""
+Where the value of a custom field lives: one value for the entity, or a separate value per Store.
+"""
+enum CustomFieldScope {
+  GLOBAL
+  STORE
+}
+
+type Customer implements Node {
+  addresses: [Address!]
+  createdAt: DateTime!
+  customFields: JSON
+  emailAddress: String!
+  firstName: String!
+  id: ID!
+  lastName: String!
+  orders(options: OrderListOptions): OrderList!
+  phoneNumber: String
+  title: String
+  updatedAt: DateTime!
+  user: User
+}
+
+input CustomerFilterParameter {
+  _and: [CustomerFilterParameter!]
+  _or: [CustomerFilterParameter!]
+  createdAt: DateOperators
+  emailAddress: StringOperators
+  firstName: StringOperators
+  id: IDOperators
+  lastName: StringOperators
+  phoneNumber: StringOperators
+  title: StringOperators
+  updatedAt: DateOperators
+}
+
+type CustomerGroup implements Node {
+  createdAt: DateTime!
+  customFields: JSON
+  customers(options: CustomerListOptions): CustomerList!
+  id: ID!
+  name: String!
+  updatedAt: DateTime!
+}
+
+type CustomerList implements PaginatedList {
+  items: [Customer!]!
+  totalItems: Int!
+}
+
+input CustomerListOptions {
+  """Allows the results to be filtered"""
+  filter: CustomerFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: CustomerSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+input CustomerSortParameter {
+  createdAt: SortOrder
+  emailAddress: SortOrder
+  firstName: SortOrder
+  id: SortOrder
+  lastName: SortOrder
+  phoneNumber: SortOrder
+  title: SortOrder
+  updatedAt: SortOrder
+}
+
+"""Operators for filtering on a list of Date fields"""
+input DateListOperators {
+  inList: DateTime!
+}
+
+"""Operators for filtering on a DateTime field"""
+input DateOperators {
+  after: DateTime
+  before: DateTime
+  between: DateRange
+  eq: DateTime
+  isNull: Boolean
+}
+
+input DateRange {
+  end: DateTime!
+  start: DateTime!
+}
+
+scalar DateTime
+
+"""
+Expects the same validation formats as the `<input type="datetime-local">` HTML element.
+See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/datetime-local#Additional_attributes
+"""
+type DateTimeCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
+  description: [LocalizedString!]
+  internal: Boolean
+  label: [LocalizedString!]
+  list: Boolean!
+  max: String
+  min: String
+  name: String!
+  nullable: Boolean
+  readonly: Boolean
+  requiresPermission: [Permission!]
+  scope: CustomFieldScope!
+  secret: Boolean
+  step: Int
+  type: String!
+  ui: JSON
+}
+
+"""
+Expects the same validation formats as the `<input type="datetime-local">` HTML element.
+See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/datetime-local#Additional_attributes
+"""
+type DateTimeStructFieldConfig implements StructField {
+  description: [LocalizedString!]
+  label: [LocalizedString!]
+  list: Boolean!
+  max: String
+  min: String
+  name: String!
+  step: Int
+  type: String!
+  ui: JSON
+}
+
+type DeletionResponse {
+  message: String
+  result: DeletionResult!
+}
+
+enum DeletionResult {
+  """The entity was successfully deleted"""
+  DELETED
+
+  """Deletion did not take place, reason given in message"""
+  NOT_DELETED
+}
+
+type Discount implements PriceAdjustment {
+  adjustmentSource: String!
+  amount: Money!
+  amountWithTax: Money!
+  description: String!
+  type: AdjustmentType!
+}
+
+"""
+Returned when attempting to create a Customer with an email address already registered to an existing User.
+"""
+type EmailAddressConflictError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+enum ErrorCode {
+  ALREADY_LOGGED_IN_ERROR
+  COUPON_CODE_EXPIRED_ERROR
+  COUPON_CODE_INVALID_ERROR
+  COUPON_CODE_LIMIT_ERROR
+  EMAIL_ADDRESS_CONFLICT_ERROR
+  GUEST_CHECKOUT_ERROR
+  IDENTIFIER_CHANGE_TOKEN_EXPIRED_ERROR
+  IDENTIFIER_CHANGE_TOKEN_INVALID_ERROR
+  INELIGIBLE_PAYMENT_METHOD_ERROR
+  INELIGIBLE_SHIPPING_METHOD_ERROR
+  INSUFFICIENT_STOCK_ERROR
+  INVALID_CREDENTIALS_ERROR
+  INVALID_IMPERSONATION_CODE_ERROR
+  MISSING_PASSWORD_ERROR
+  NATIVE_AUTH_STRATEGY_ERROR
+  NEGATIVE_QUANTITY_ERROR
+  NOT_VERIFIED_ERROR
+  NO_ACTIVE_ORDER_ERROR
+  ORDER_INTERCEPTOR_ERROR
+  ORDER_LIMIT_ERROR
+  ORDER_LINES_NOT_PURCHASABLE_ERROR
+  ORDER_LINE_CHANGE_NOT_ALLOWED_ERROR
+  ORDER_MODIFICATION_ERROR
+  ORDER_PAYMENT_STATE_ERROR
+  ORDER_STATE_TRANSITION_ERROR
+  PASSWORD_ALREADY_SET_ERROR
+  PASSWORD_RESET_TOKEN_EXPIRED_ERROR
+  PASSWORD_RESET_TOKEN_INVALID_ERROR
+  PASSWORD_VALIDATION_ERROR
+  PAYMENT_DECLINED_ERROR
+  PAYMENT_FAILED_ERROR
+  SHIPPING_COUNTRY_NOT_IN_MARKET_ERROR
+  UNKNOWN_ERROR
+  VARIANT_NOT_PURCHASABLE_ERROR
+  VERIFICATION_TOKEN_EXPIRED_ERROR
+  VERIFICATION_TOKEN_INVALID_ERROR
+}
+
+interface ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+type Facet implements Node {
+  code: String!
+  createdAt: DateTime!
+  customFields: JSON
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  translations: [FacetTranslation!]!
+  updatedAt: DateTime!
+
+  """
+  Returns a paginated, sortable, filterable list of the Facet's values. Added in v2.1.0.
+  """
+  valueList(options: FacetValueListOptions): FacetValueList!
+  values: [FacetValue!]!
+}
+
+input FacetFilterParameter {
+  _and: [FacetFilterParameter!]
+  _or: [FacetFilterParameter!]
+  code: StringOperators
+  createdAt: DateOperators
+  id: IDOperators
+  languageCode: StringOperators
+  name: StringOperators
+  updatedAt: DateOperators
+}
+
+type FacetList implements PaginatedList {
+  items: [Facet!]!
+  totalItems: Int!
+}
+
+input FacetListOptions {
+  """Allows the results to be filtered"""
+  filter: FacetFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: FacetSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+input FacetSortParameter {
+  code: SortOrder
+  createdAt: SortOrder
+  id: SortOrder
+  name: SortOrder
+  updatedAt: SortOrder
+}
+
+type FacetTranslation {
+  createdAt: DateTime!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  updatedAt: DateTime!
+}
+
+type FacetValue implements Node {
+  code: String!
+  createdAt: DateTime!
+  customFields: JSON
+  facet: Facet!
+  facetId: ID!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  translations: [FacetValueTranslation!]!
+  updatedAt: DateTime!
+}
+
+"""
+Used to construct boolean expressions for filtering search results
+by FacetValue ID. Examples:
+
+* ID=1 OR ID=2: `{ facetValueFilters: [{ or: [1,2] }] }`
+* ID=1 AND ID=2: `{ facetValueFilters: [{ and: 1 }, { and: 2 }] }`
+* ID=1 AND (ID=2 OR ID=3): `{ facetValueFilters: [{ and: 1 }, { or: [2,3] }] }`
+"""
+input FacetValueFilterInput {
+  and: ID
+  or: [ID!]
+}
+
+input FacetValueFilterParameter {
+  _and: [FacetValueFilterParameter!]
+  _or: [FacetValueFilterParameter!]
+  code: StringOperators
+  createdAt: DateOperators
+  facetId: IDOperators
+  id: IDOperators
+  languageCode: StringOperators
+  name: StringOperators
+  updatedAt: DateOperators
+}
+
+type FacetValueList implements PaginatedList {
+  items: [FacetValue!]!
+  totalItems: Int!
+}
+
+input FacetValueListOptions {
+  """Allows the results to be filtered"""
+  filter: FacetValueFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: FacetValueSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+"""
+Which FacetValues are present in the products returned
+by the search, and in what quantity.
+"""
+type FacetValueResult {
+  count: Int!
+  facetValue: FacetValue!
+}
+
+input FacetValueSortParameter {
+  code: SortOrder
+  createdAt: SortOrder
+  facetId: SortOrder
+  id: SortOrder
+  name: SortOrder
+  updatedAt: SortOrder
+}
+
+type FacetValueTranslation {
+  createdAt: DateTime!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  updatedAt: DateTime!
+}
+
+type FloatCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
+  description: [LocalizedString!]
+  internal: Boolean
+  label: [LocalizedString!]
+  list: Boolean!
+  max: Float
+  min: Float
+  name: String!
+  nullable: Boolean
+  readonly: Boolean
+  requiresPermission: [Permission!]
+  scope: CustomFieldScope!
+  secret: Boolean
+  step: Float
+  type: String!
+  ui: JSON
+}
+
+type FloatStructFieldConfig implements StructField {
+  description: [LocalizedString!]
+  label: [LocalizedString!]
+  list: Boolean!
+  max: Float
+  min: Float
+  name: String!
+  step: Float
+  type: String!
+  ui: JSON
+}
+
+type Fulfillment implements Node {
+  createdAt: DateTime!
+  customFields: JSON
+  id: ID!
+  lines: [FulfillmentLine!]!
+  method: String!
+  state: String!
+  trackingCode: String
+  updatedAt: DateTime!
+}
+
+type FulfillmentLine {
+  fulfillment: Fulfillment!
+  fulfillmentId: ID!
+  orderLine: OrderLine!
+  orderLineId: ID!
+  quantity: Int!
+}
+
+enum GlobalFlag {
+  FALSE
+
+  """Take the value from the Store."""
+  INHERIT
+  TRUE
+}
+
+"""
+Returned when attempting to set the Customer on a guest checkout when the configured GuestCheckoutStrategy does not allow it.
+"""
+type GuestCheckoutError implements ErrorResult {
+  errorCode: ErrorCode!
+  errorDetail: String!
+  message: String!
+}
+
+type HistoryEntry implements Node {
+  createdAt: DateTime!
+  customFields: JSON
+  data: JSON!
+  id: ID!
+  type: HistoryEntryType!
+  updatedAt: DateTime!
+}
+
+input HistoryEntryFilterParameter {
+  _and: [HistoryEntryFilterParameter!]
+  _or: [HistoryEntryFilterParameter!]
+  createdAt: DateOperators
+  id: IDOperators
+  type: StringOperators
+  updatedAt: DateOperators
+}
+
+type HistoryEntryList implements PaginatedList {
+  items: [HistoryEntry!]!
+  totalItems: Int!
+}
+
+input HistoryEntryListOptions {
+  """Allows the results to be filtered"""
+  filter: HistoryEntryFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: HistoryEntrySortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+input HistoryEntrySortParameter {
+  createdAt: SortOrder
+  id: SortOrder
+  updatedAt: SortOrder
+}
+
+enum HistoryEntryType {
+  CUSTOMER_ADDED_TO_GROUP
+  CUSTOMER_ADDRESS_CREATED
+  CUSTOMER_ADDRESS_DELETED
+  CUSTOMER_ADDRESS_UPDATED
+  CUSTOMER_DETAIL_UPDATED
+  CUSTOMER_EMAIL_UPDATE_REQUESTED
+  CUSTOMER_EMAIL_UPDATE_VERIFIED
+  CUSTOMER_NOTE
+  CUSTOMER_PASSWORD_RESET_REQUESTED
+  CUSTOMER_PASSWORD_RESET_VERIFIED
+  CUSTOMER_PASSWORD_UPDATED
+  CUSTOMER_REGISTERED
+  CUSTOMER_REMOVED_FROM_GROUP
+  CUSTOMER_VERIFIED
+  ORDER_CANCELLATION
+  ORDER_COUPON_APPLIED
+  ORDER_COUPON_REMOVED
+  ORDER_CURRENCY_UPDATED
+  ORDER_CUSTOMER_UPDATED
+  ORDER_FULFILLMENT
+  ORDER_FULFILLMENT_TRANSITION
+  ORDER_MODIFIED
+  ORDER_NOTE
+  ORDER_PAYMENT_TRANSITION
+  ORDER_PLACED_ON_BEHALF
+  ORDER_REFUND_TRANSITION
+  ORDER_SALES_CHANNEL_UPDATED
+  ORDER_STATE_TRANSITION
+}
+
+"""Operators for filtering on a list of ID fields"""
+input IDListOperators {
+  inList: ID!
+}
+
+"""Operators for filtering on an ID field"""
+input IDOperators {
+  eq: String
+  in: [String!]
+  isNull: Boolean
+  notEq: String
+  notIn: [String!]
+}
+
+"""
+Returned if the token used to change a Customer's email address is valid, but has
+expired according to the `verificationTokenDuration` setting in the AuthOptions.
+"""
+type IdentifierChangeTokenExpiredError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""
+Returned if the token used to change a Customer's email address is either
+invalid or does not match any expected tokens.
+"""
+type IdentifierChangeTokenInvalidError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""
+Returned when attempting to add a Payment using a PaymentMethod for which the Order is not eligible.
+"""
+type IneligiblePaymentMethodError implements ErrorResult {
+  eligibilityCheckerMessage: String
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""
+Returned when attempting to set a ShippingMethod for which the Order is not eligible
+"""
+type IneligibleShippingMethodError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""
+Returned when attempting to add more items to the Order than are available
+"""
+type InsufficientStockError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+  order: Order!
+  quantityAvailable: Int!
+}
+
+type IntCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
+  description: [LocalizedString!]
+  internal: Boolean
+  label: [LocalizedString!]
+  list: Boolean!
+  max: Int
+  min: Int
+  name: String!
+  nullable: Boolean
+  readonly: Boolean
+  requiresPermission: [Permission!]
+  scope: CustomFieldScope!
+  secret: Boolean
+  step: Int
+  type: String!
+  ui: JSON
+}
+
+type IntStructFieldConfig implements StructField {
+  description: [LocalizedString!]
+  label: [LocalizedString!]
+  list: Boolean!
+  max: Int
+  min: Int
+  name: String!
+  step: Int
+  type: String!
+  ui: JSON
+}
+
+"""Returned if the user authentication credentials are not valid"""
+type InvalidCredentialsError implements ErrorResult {
+  authenticationError: String!
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""
+Returned by `startImpersonationSession` when the code is unknown, has already been used, has expired,
+or was created for another Store.
+"""
+type InvalidImpersonationCodeError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+scalar JSON
+
+"""
+@description
+Languages in the form of a ISO 639-1 language code with optional
+region or script modifier (e.g. de_AT). The selection available is based
+on the [Unicode CLDR summary list](https://unicode-org.github.io/cldr-staging/charts/37/summary/root.html)
+and includes the major spoken languages of the world and any widely-used variants.
+
+@docsCategory common
+"""
+enum LanguageCode {
+  """Afrikaans"""
+  af
+
+  """Akan"""
+  ak
+
+  """Amharic"""
+  am
+
+  """Arabic"""
+  ar
+
+  """Assamese"""
+  as
+
+  """Azerbaijani"""
+  az
+
+  """Belarusian"""
+  be
+
+  """Bulgarian"""
+  bg
+
+  """Bambara"""
+  bm
+
+  """Bangla"""
+  bn
+
+  """Tibetan"""
+  bo
+
+  """Breton"""
+  br
+
+  """Bosnian"""
+  bs
+
+  """Catalan"""
+  ca
+
+  """Chechen"""
+  ce
+
+  """Corsican"""
+  co
+
+  """Czech"""
+  cs
+
+  """Church Slavic"""
+  cu
+
+  """Welsh"""
+  cy
+
+  """Danish"""
+  da
+
+  """German"""
+  de
+
+  """Austrian German"""
+  de_AT
+
+  """Swiss High German"""
+  de_CH
+
+  """Dzongkha"""
+  dz
+
+  """Ewe"""
+  ee
+
+  """Greek"""
+  el
+
+  """English"""
+  en
+
+  """Australian English"""
+  en_AU
+
+  """Canadian English"""
+  en_CA
+
+  """British English"""
+  en_GB
+
+  """American English"""
+  en_US
+
+  """Esperanto"""
+  eo
+
+  """Spanish"""
+  es
+
+  """European Spanish"""
+  es_ES
+
+  """Mexican Spanish"""
+  es_MX
+
+  """Estonian"""
+  et
+
+  """Basque"""
+  eu
+
+  """Persian"""
+  fa
+
+  """Dari"""
+  fa_AF
+
+  """Fulah"""
+  ff
+
+  """Finnish"""
+  fi
+
+  """Faroese"""
+  fo
+
+  """French"""
+  fr
+
+  """Canadian French"""
+  fr_CA
+
+  """Swiss French"""
+  fr_CH
+
+  """Western Frisian"""
+  fy
+
+  """Irish"""
+  ga
+
+  """Scottish Gaelic"""
+  gd
+
+  """Galician"""
+  gl
+
+  """Gujarati"""
+  gu
+
+  """Manx"""
+  gv
+
+  """Hausa"""
+  ha
+
+  """Hebrew"""
+  he
+
+  """Hindi"""
+  hi
+
+  """Croatian"""
+  hr
+
+  """Haitian Creole"""
+  ht
+
+  """Hungarian"""
+  hu
+
+  """Armenian"""
+  hy
+
+  """Interlingua"""
+  ia
+
+  """Indonesian"""
+  id
+
+  """Igbo"""
+  ig
+
+  """Sichuan Yi"""
+  ii
+
+  """Icelandic"""
+  is
+
+  """Italian"""
+  it
+
+  """Japanese"""
+  ja
+
+  """Javanese"""
+  jv
+
+  """Georgian"""
+  ka
+
+  """Kikuyu"""
+  ki
+
+  """Kazakh"""
+  kk
+
+  """Kalaallisut"""
+  kl
+
+  """Khmer"""
+  km
+
+  """Kannada"""
+  kn
+
+  """Korean"""
+  ko
+
+  """Kashmiri"""
+  ks
+
+  """Kurdish"""
+  ku
+
+  """Cornish"""
+  kw
+
+  """Kyrgyz"""
+  ky
+
+  """Latin"""
+  la
+
+  """Luxembourgish"""
+  lb
+
+  """Ganda"""
+  lg
+
+  """Lingala"""
+  ln
+
+  """Lao"""
+  lo
+
+  """Lithuanian"""
+  lt
+
+  """Luba-Katanga"""
+  lu
+
+  """Latvian"""
+  lv
+
+  """Malagasy"""
+  mg
+
+  """Maori"""
+  mi
+
+  """Macedonian"""
+  mk
+
+  """Malayalam"""
+  ml
+
+  """Mongolian"""
+  mn
+
+  """Marathi"""
+  mr
+
+  """Malay"""
+  ms
+
+  """Maltese"""
+  mt
+
+  """Burmese"""
+  my
+
+  """Norwegian Bokmål"""
+  nb
+
+  """North Ndebele"""
+  nd
+
+  """Nepali"""
+  ne
+
+  """Dutch"""
+  nl
+
+  """Flemish"""
+  nl_BE
+
+  """Norwegian Nynorsk"""
+  nn
+
+  """Nyanja"""
+  ny
+
+  """Oromo"""
+  om
+
+  """Odia"""
+  or
+
+  """Ossetic"""
+  os
+
+  """Punjabi"""
+  pa
+
+  """Polish"""
+  pl
+
+  """Pashto"""
+  ps
+
+  """Portuguese"""
+  pt
+
+  """Brazilian Portuguese"""
+  pt_BR
+
+  """European Portuguese"""
+  pt_PT
+
+  """Quechua"""
+  qu
+
+  """Romansh"""
+  rm
+
+  """Rundi"""
+  rn
+
+  """Romanian"""
+  ro
+
+  """Moldavian"""
+  ro_MD
+
+  """Russian"""
+  ru
+
+  """Kinyarwanda"""
+  rw
+
+  """Sanskrit"""
+  sa
+
+  """Sindhi"""
+  sd
+
+  """Northern Sami"""
+  se
+
+  """Sango"""
+  sg
+
+  """Sinhala"""
+  si
+
+  """Slovak"""
+  sk
+
+  """Slovenian"""
+  sl
+
+  """Samoan"""
+  sm
+
+  """Shona"""
+  sn
+
+  """Somali"""
+  so
+
+  """Albanian"""
+  sq
+
+  """Serbian"""
+  sr
+
+  """Southern Sotho"""
+  st
+
+  """Sundanese"""
+  su
+
+  """Swedish"""
+  sv
+
+  """Swahili"""
+  sw
+
+  """Congo Swahili"""
+  sw_CD
+
+  """Tamil"""
+  ta
+
+  """Telugu"""
+  te
+
+  """Tajik"""
+  tg
+
+  """Thai"""
+  th
+
+  """Tigrinya"""
+  ti
+
+  """Turkmen"""
+  tk
+
+  """Tongan"""
+  to
+
+  """Turkish"""
+  tr
+
+  """Tatar"""
+  tt
+
+  """Uyghur"""
+  ug
+
+  """Ukrainian"""
+  uk
+
+  """Urdu"""
+  ur
+
+  """Uzbek"""
+  uz
+
+  """Vietnamese"""
+  vi
+
+  """Volapük"""
+  vo
+
+  """Wolof"""
+  wo
+
+  """Xhosa"""
+  xh
+
+  """Yiddish"""
+  yi
+
+  """Yoruba"""
+  yo
+
+  """Chinese"""
+  zh
+
+  """Simplified Chinese"""
+  zh_Hans
+
+  """Traditional Chinese"""
+  zh_Hant
+
+  """Zulu"""
+  zu
+}
+
+type LocaleStringCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
+  description: [LocalizedString!]
+  internal: Boolean
+  label: [LocalizedString!]
+  length: Int
+  list: Boolean!
+  name: String!
+  nullable: Boolean
+  pattern: String
+  readonly: Boolean
+  requiresPermission: [Permission!]
+  scope: CustomFieldScope!
+  secret: Boolean
+  type: String!
+  ui: JSON
+}
+
+type LocaleTextCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
+  description: [LocalizedString!]
+  internal: Boolean
+  label: [LocalizedString!]
+  list: Boolean!
+  name: String!
+  nullable: Boolean
+  readonly: Boolean
+  requiresPermission: [Permission!]
+  scope: CustomFieldScope!
+  secret: Boolean
+  type: String!
+  ui: JSON
+}
+
+type LocalizedString {
+  languageCode: LanguageCode!
+  value: String!
+}
+
+enum LogicalOperator {
+  AND
+  OR
+}
+
+"""
+The commercial terms which a Store sells under: one currency, prices, languages, tax settings and
+countries. Usually one per region and currency. See the Market entity.
+
+Since 4.0.0
+"""
+type Market implements Node {
+  availableLanguageCodes: [LanguageCode!]!
+
+  """
+  Identifies the Market within its Store, for example in the Market header of a request
+  """
+  code: String!
+
+  """The countries the Market sells into. Empty means every country"""
+  countries: [Country!]!
+  createdAt: DateTime!
+  currencyCode: CurrencyCode!
+  customFields: JSON
+  defaultLanguageCode: LanguageCode!
+  defaultShippingZone: Zone
+  defaultTaxZone: Zone
+  id: ID!
+
+  """
+  True for the Store's default Market, the Market of requests which name none
+  """
+  isDefault: Boolean!
+  pricesIncludeTax: Boolean!
+  store: Store!
+  storeId: ID!
+
+  """
+  The code of the country whose tax rate the Market's tax-inclusive prices include
+  """
+  taxCountryCode: String
+  updatedAt: DateTime!
+}
+
+"""
+Returned when attempting to register or verify a customer account without a password, when one is required.
+"""
+type MissingPasswordError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+scalar Money
+
+type Mutation {
+  """
+  Adds an item to the Order. If custom fields are defined on the OrderLine entity, an argument 'customFields' will be available.
+  `sellerId` buys the offer of that Seller, which needs its LISTED Listing of the variant in the Store; leave it out for the shop's own offer.
+  """
+  addItemToOrder(productVariantId: ID!, quantity: Int!, sellerId: ID): UpdateOrderItemsResult!
+
+  """
+  Adds mutliple items to the Order. Returns a list of errors for each item that failed to add. It will still add successful items.
+  """
+  addItemsToOrder(inputs: [AddItemInput!]!): UpdateMultipleOrderItemsResult!
+
+  """Add a Payment to the Order"""
+  addPaymentToOrder(input: PaymentInput!): AddPaymentToOrderResult!
+
+  """
+  Adjusts an OrderLine. If custom fields are defined on the OrderLine entity, a third argument 'customFields' of type `OrderLineCustomFieldsInput` will be available.
+  """
+  adjustOrderLine(orderLineId: ID!, quantity: Int!): UpdateOrderItemsResult!
+
+  """
+  Sets the quantity of a kit: each line of the OrderLineGroup changes with it. A quantity of 0 removes the group. Since 4.0.0
+  """
+  adjustOrderLineGroup(orderLineGroupId: ID!, quantity: Int!): UpdateOrderItemsResult!
+
+  """Applies the given coupon code to the active Order"""
+  applyCouponCode(couponCode: String!): ApplyCouponCodeResult!
+
+  """Authenticates the user using a named authentication strategy"""
+  authenticate(input: AuthenticationInput!, rememberMe: Boolean): AuthenticationResult!
+
+  """Create a new Customer Address"""
+  createCustomerAddress(input: CreateAddressInput!): Address!
+
+  """Delete an existing Address"""
+  deleteCustomerAddress(id: ID!): Success!
+
+  """
+  Authenticates the user using the native authentication strategy. This mutation is an alias for authenticate({ native: { ... }})
+  
+  The `rememberMe` option applies when using cookie-based sessions, and if `true` it will set the maxAge of the session cookie
+  to 1 year.
+  """
+  login(password: String!, rememberMe: Boolean, username: String!): NativeAuthenticationResult!
+
+  """
+  End the current authenticated session. In an impersonation session, only that session ends:
+  the other sessions of the Customer stay logged in.
+  """
+  logout: Success!
+
+  """
+  Regenerate and send a verification token for a new Customer registration. Only applicable if `authOptions.requireVerification` is set to true.
+  """
+  refreshCustomerVerification(emailAddress: String!): RefreshCustomerVerificationResult!
+
+  """
+  Register a Customer account with the given credentials. There are four possible registration flows:
+  
+  _If `authOptions.requireVerification` is set to `true`:_
+  
+  1. **The Customer is registered _with_ a password**. A verificationToken will be created (and typically emailed to the Customer). That
+     verificationToken would then be passed to the `verifyCustomerAccount` mutation _without_ a password. The Customer is then
+     verified and authenticated in one step.
+  2. **The Customer is registered _without_ a password**. A verificationToken will be created (and typically emailed to the Customer). That
+     verificationToken would then be passed to the `verifyCustomerAccount` mutation _with_ the chosen password of the Customer. The Customer is then
+     verified and authenticated in one step.
+  
+  _If `authOptions.requireVerification` is set to `false`:_
+  
+  3. The Customer _must_ be registered _with_ a password. No further action is needed - the Customer is able to authenticate immediately.
+  
+  _Whatever the setting, if an account already exists for the email address through another authentication strategy
+  (for example an SSO provider) and has no password yet:_
+  
+  4. **The supplied password is never stored.** A verificationToken is created and emailed to the address, and this mutation
+     answers with a generic success so that it does not reveal whether the account exists. The password is set only when that
+     token is passed to the `verifyCustomerAccount` mutation _with_ the chosen password, which proves the caller controls the
+     mailbox. This holds even when `requireVerification` is `false`, so the Customer cannot be authenticated straight after
+     registering. Registering again issues a fresh token and sends the email again.
+  
+  In every flow the caller-supplied `firstName`, `lastName`, `phoneNumber` and custom fields are ignored whenever a User already
+  exists for the email address, since the caller has not proven they own it. This includes an account an administrator created
+  earlier. A Customer with no User, such as one left by a guest checkout, is not an account and its details are still filled in.
+  """
+  registerCustomerAccount(input: RegisterCustomerInput!): RegisterCustomerAccountResult!
+
+  """
+  Remove all OrderLines from the Order, except the ones the customer may not remove (see `OrderLine.customerCanRemove`)
+  """
+  removeAllOrderLines: RemoveOrderItemsResult!
+
+  """Removes the given coupon code from the active Order"""
+  removeCouponCode(couponCode: String!): RemoveCouponCodeResult!
+
+  """
+  Remove an OrderLine from the Order. A line of a kit removes the whole OrderLineGroup.
+  """
+  removeOrderLine(orderLineId: ID!): RemoveOrderItemsResult!
+
+  """Requests a password reset email to be sent"""
+  requestPasswordReset(emailAddress: String!): RequestPasswordResetResult
+
+  """
+  Request to update the emailAddress of the active Customer. If `authOptions.requireVerification` is enabled
+  (as is the default), then the `identifierChangeToken` will be assigned to the current User and
+  a IdentifierChangeRequestEvent will be raised. This can then be used e.g. by the EmailPlugin to email
+  that verification token to the Customer, which is then used to verify the change of email address.
+  """
+  requestUpdateCustomerEmailAddress(newEmailAddress: String!, password: String!): RequestUpdateCustomerEmailAddressResult!
+
+  """Resets a Customer's password based on the provided token"""
+  resetPassword(password: String!, token: String!): ResetPasswordResult!
+
+  """
+  Set the Customer for the Order. Required only if the Customer is not currently logged in
+  """
+  setCustomerForOrder(input: CreateCustomerInput!): SetCustomerForOrderResult!
+
+  """Sets the billing address for the active Order"""
+  setOrderBillingAddress(input: CreateAddressInput!): ActiveOrderResult!
+
+  """Allows any custom fields to be set for the active Order"""
+  setOrderCustomFields(input: UpdateOrderInput!): ActiveOrderResult!
+
+  """
+  Moves the active Order to another Market of the Store, given by its code, and prices every line
+  there, in the Market's currency. An Order stays in its Market once it has lines, whichever Market
+  later requests name, so this is the way to move it. If some lines can't be bought in the new
+  Market, it returns an `OrderLinesNotPurchasableError` listing them and changes nothing, unless
+  `removeUnpurchasable` is true, which removes them. Since 4.0.0
+  """
+  setOrderMarket(marketCode: String!, removeUnpurchasable: Boolean): SetOrderMarketResult!
+
+  """Sets the shipping address for the active Order"""
+  setOrderShippingAddress(input: CreateAddressInput!): ActiveOrderResult!
+
+  """
+  Sets the shipping methods of the Order, from those the `eligibleShippingMethods` query returns.
+  Each selection can name one of the options of its ShippingMethod (see
+  `ShippingMethodQuote.options`). An Order can have several shipping methods: configure a
+  ShippingLineAssignmentStrategy to decide which OrderLines each one applies to. At least one
+  selection must be given.
+  """
+  setOrderShippingMethod(shippingMethods: [ShippingMethodSelectionInput!]!): SetOrderShippingMethodResult!
+
+  """
+  Exchanges a one-time code from the `createCustomerImpersonationCode` mutation of the Admin API
+  for a session in which an Administrator is logged in as the Customer. The code can be used once.
+  In the session, the Customer's password and email address cannot be changed. Since 4.0.0
+  """
+  startImpersonationSession(code: String!): StartImpersonationSessionResult!
+
+  """
+  Transitions an Order to a new state. Valid next states can be found by querying `nextOrderStates`
+  """
+  transitionOrderToState(state: String!): TransitionOrderToStateResult
+
+  """
+  Unsets the billing address for the active Order. Available since version 3.1.0
+  """
+  unsetOrderBillingAddress: ActiveOrderResult!
+
+  """
+  Unsets the shipping address for the active Order. Available since version 3.1.0
+  """
+  unsetOrderShippingAddress: ActiveOrderResult!
+
+  """Update an existing Customer"""
+  updateCustomer(input: UpdateCustomerInput!): Customer!
+
+  """Update an existing Address"""
+  updateCustomerAddress(input: UpdateAddressInput!): Address!
+
+  """
+  Confirm the update of the emailAddress with the provided token, which has been generated by the
+  `requestUpdateCustomerEmailAddress` mutation.
+  """
+  updateCustomerEmailAddress(token: String!): UpdateCustomerEmailAddressResult!
+
+  """Update the password of the active Customer"""
+  updateCustomerPassword(currentPassword: String!, newPassword: String!): UpdateCustomerPasswordResult!
+
+  """
+  Verify a Customer email address with the token sent to that address. Applicable whenever a verificationToken was issued:
+  that is when `authOptions.requireVerification` is set to true, and also when a password was registered against an account
+  that already existed through another authentication strategy, whatever that setting is.
+  
+  If the Customer was not registered with a password in the `registerCustomerAccount` mutation, the password _must_ be
+  provided here.
+  """
+  verifyCustomerAccount(password: String, token: String!): VerifyCustomerAccountResult!
+}
+
+input NativeAuthInput {
+  password: String!
+  username: String!
+}
+
+"""
+Returned when attempting an operation that relies on the NativeAuthStrategy, if that strategy is not configured.
+"""
+type NativeAuthStrategyError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+union NativeAuthenticationResult = CurrentUser | InvalidCredentialsError | NativeAuthStrategyError | NotVerifiedError
+
+"""Returned when attempting to set a negative OrderLine quantity."""
+type NegativeQuantityError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""
+Returned when invoking a mutation which depends on there being an active Order on the
+current session.
+"""
+type NoActiveOrderError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+interface Node {
+  id: ID!
+}
+
+"""
+Why a ProductVariant cannot be bought. A shopper sees only that a variant is unavailable, has its
+price on request, or is out of stock: the Admin API's NotPurchasableCause says which check failed.
+Since 4.0.0
+"""
+enum NotPurchasableReason {
+  """The ProductVariant is out of stock"""
+  OUT_OF_STOCK
+
+  """There is no price for this buyer: the price is on request"""
+  PRICE_ON_REQUEST
+
+  """
+  The ProductVariant cannot be bought in this shop, for example because it has no price
+  """
+  UNAVAILABLE
+}
+
+"""
+Returned if `authOptions.requireVerification` is set to `true` (which is the default)
+and an unverified user attempts to authenticate.
+"""
+type NotVerifiedError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""Operators for filtering on a list of Number fields"""
+input NumberListOperators {
+  inList: Float!
+}
+
+"""Operators for filtering on a Int or Float field"""
+input NumberOperators {
+  between: NumberRange
+  eq: Float
+  gt: Float
+  gte: Float
+  isNull: Boolean
+  lt: Float
+  lte: Float
+}
+
+input NumberRange {
+  end: Float!
+  start: Float!
+}
+
+"""
+An offer of a ProductVariant in the active Store and Market: the shop's own, or a Seller's through
+a LISTED Listing. Since 4.0.0
+"""
+type Offer {
+  """
+  The price for the active Customer at a quantity of 1. Null without an active User, and in the Admin API
+  """
+  buyerPrice: BuyerPrice
+
+  """
+  The Listing of the offer. Null for a shop offer which the Store lists without a Listing row
+  """
+  listingId: ID
+
+  """
+  The catalog price without tax. Null when the offer has no price in the active Market
+  """
+  price: Money
+
+  """
+  The catalog price with tax. Null when the offer has no price in the active Market
+  """
+  priceWithTax: Money
+  purchasable: PurchasableStatus!
+  seller: Seller
+
+  """The Seller of the offer. Null for the shop's own offer"""
+  sellerId: ID
+
+  """
+  The stock level of the offer's stock locations, as the StockDisplayStrategy gives it
+  """
+  stockLevel: String!
+}
+
+type Order implements Node {
+  """
+  An order is active as long as the payment process has not been completed
+  """
+  active: Boolean!
+  billingAddress: OrderAddress
+
+  """The charges on the OrderLines, such as deposits or eco fees"""
+  charges: [Charge!]!
+
+  """A unique code for the Order"""
+  code: String!
+
+  """An array of all coupon codes applied to the Order"""
+  couponCodes: [String!]!
+  createdAt: DateTime!
+  currencyCode: CurrencyCode!
+  customFields: JSON
+  customer: Customer
+  discounts: [Discount!]!
+  fulfillments: [Fulfillment!]
+  history(options: HistoryEntryListOptions): HistoryEntryList!
+  id: ID!
+
+  """The kits on the Order. Their components are in `lines`. Since 4.0.0"""
+  lineGroups: [OrderLineGroup!]!
+  lines: [OrderLine!]!
+
+  """
+  The date & time that the Order was placed, i.e. the Customer
+  completed the checkout and the Order is no longer "active"
+  """
+  orderPlacedAt: DateTime
+  payments: [Payment!]
+
+  """
+  What the last pricing run couldn't price, such as an item an external price service rejected,
+  or a rounding part over the limit. Empty when there were none.
+  """
+  pricingProblems: [OrderPricingProblem!]!
+
+  """
+  `ESTIMATE` while the prices may still change, for example while an external price service is
+  unavailable, and `FINAL` once they are settled.
+  """
+  pricingStatus: OrderPricingStatus!
+
+  """
+  Promotions applied to the order. Only gets populated after the payment process has completed.
+  """
+  promotions: [Promotion!]!
+  shipping: Money!
+  shippingAddress: OrderAddress
+  shippingLines: [ShippingLine!]!
+  shippingWithTax: Money!
+  state: String!
+
+  """
+  The subTotal is the total of all OrderLines in the Order. This figure also includes any Order-level
+  discounts which have been prorated (proportionally distributed) amongst the items of each OrderLine.
+  To get a total of all OrderLines which does not account for prorated discounts, use the
+  sum of `OrderLine.discountedLinePrice` values.
+  
+  It does not include the Surcharges: see `surchargeTotal`.
+  """
+  subTotal: Money!
+
+  """Same as subTotal, but inclusive of tax"""
+  subTotalWithTax: Money!
+
+  """The total of the Surcharges"""
+  surchargeTotal: Money!
+
+  """Same as surchargeTotal, but inclusive of tax"""
+  surchargeTotalWithTax: Money!
+
+  """
+  Surcharges are arbitrary modifications to the Order total which are neither
+  ProductVariants nor discounts resulting from applied Promotions. For example,
+  one-off discounts based on customer interaction, or surcharges based on payment
+  methods.
+  """
+  surcharges: [Surcharge!]!
+
+  """A summary of the taxes being applied to this Order"""
+  taxSummary: [OrderTaxSummary!]!
+
+  """Equal to subTotal plus surchargeTotal plus shipping"""
+  total: Money!
+  totalQuantity: Int!
+
+  """
+  The final payable amount. Equal to subTotalWithTax plus surchargeTotalWithTax plus shippingWithTax
+  """
+  totalWithTax: Money!
+  type: OrderType!
+  updatedAt: DateTime!
+}
+
+type OrderAddress {
+  city: String
+  company: String
+  country: String
+  countryCode: String
+  customFields: JSON
+  fullName: String
+  phoneNumber: String
+  postalCode: String
+  province: String
+  streetLine1: String
+  streetLine2: String
+}
+
+input OrderFilterParameter {
+  _and: [OrderFilterParameter!]
+  _or: [OrderFilterParameter!]
+
+  """
+  An order is active as long as the payment process has not been completed
+  """
+  active: BooleanOperators
+
+  """A unique code for the Order"""
+  code: StringOperators
+  createdAt: DateOperators
+  currencyCode: StringOperators
+  id: IDOperators
+
+  """
+  The date & time that the Order was placed, i.e. the Customer
+  completed the checkout and the Order is no longer "active"
+  """
+  orderPlacedAt: DateOperators
+
+  """
+  `ESTIMATE` while the prices may still change, for example while an external price service is
+  unavailable, and `FINAL` once they are settled.
+  """
+  pricingStatus: StringOperators
+  shipping: NumberOperators
+  shippingWithTax: NumberOperators
+  state: StringOperators
+
+  """
+  The subTotal is the total of all OrderLines in the Order. This figure also includes any Order-level
+  discounts which have been prorated (proportionally distributed) amongst the items of each OrderLine.
+  To get a total of all OrderLines which does not account for prorated discounts, use the
+  sum of `OrderLine.discountedLinePrice` values.
+  
+  It does not include the Surcharges: see `surchargeTotal`.
+  """
+  subTotal: NumberOperators
+
+  """Same as subTotal, but inclusive of tax"""
+  subTotalWithTax: NumberOperators
+
+  """The total of the Surcharges"""
+  surchargeTotal: NumberOperators
+
+  """Same as surchargeTotal, but inclusive of tax"""
+  surchargeTotalWithTax: NumberOperators
+
+  """Equal to subTotal plus surchargeTotal plus shipping"""
+  total: NumberOperators
+  totalQuantity: NumberOperators
+
+  """
+  The final payable amount. Equal to subTotalWithTax plus surchargeTotalWithTax plus shippingWithTax
+  """
+  totalWithTax: NumberOperators
+  type: StringOperators
+  updatedAt: DateOperators
+}
+
+"""
+Returned when an order operation is rejected by an OrderInterceptor method.
+"""
+type OrderInterceptorError implements ErrorResult {
+  errorCode: ErrorCode!
+  interceptorError: String!
+  message: String!
+}
+
+"""Returned when the maximum order size limit has been reached."""
+type OrderLimitError implements ErrorResult {
+  errorCode: ErrorCode!
+  maxItems: Int!
+  message: String!
+}
+
+type OrderLine implements Node {
+  charges: [Charge!]!
+  createdAt: DateTime!
+  customFields: JSON
+
+  """
+  Whether the customer may change the quantity of the line. Always true for a line that the
+  customer added.
+  """
+  customerCanChangeQuantity: Boolean!
+
+  """
+  Whether the customer may remove the line. Always true for a line that the customer added.
+  """
+  customerCanRemove: Boolean!
+
+  """The price of the line including discounts, excluding tax"""
+  discountedLinePrice: Money!
+
+  """The price of the line including discounts and tax"""
+  discountedLinePriceWithTax: Money!
+
+  """
+  The price of a single unit including discounts, excluding tax.
+  
+  If Order-level discounts have been applied, this will not be the
+  actual taxable unit price (see `proratedUnitPrice`), but is generally the
+  correct price to display to customers to avoid confusion
+  about the internal handling of distributed Order-level discounts.
+  """
+  discountedUnitPrice: Money!
+
+  """The price of a single unit including discounts and tax"""
+  discountedUnitPriceWithTax: Money!
+  discounts: [Discount!]!
+  featuredAsset: Asset
+  fulfillmentLines: [FulfillmentLine!]
+
+  """
+  The kit which the line is a component of, or null for a line which is not part of a kit. Since 4.0.0
+  """
+  group: OrderLineGroup
+
+  """
+  For a line of a kit, the units of the component which one unit of the kit contains. Since 4.0.0
+  """
+  groupQuantity: Int
+  id: ID!
+
+  """The total price of the line excluding tax and discounts."""
+  linePrice: Money!
+
+  """The total price of the line including tax but excluding discounts."""
+  linePriceWithTax: Money!
+
+  """The total tax on this line"""
+  lineTax: Money!
+
+  """
+  Why the line can't be bought, as found by the last check of the line, or null when it can. It is
+  not a live value: a change of stock or prices shows at the next check. A line with a reason stays
+  in the Order until it is removed, and blocks the checkout with an `OrderLinesNotPurchasableError`.
+  Since 4.0.0
+  """
+  notPurchasableReason: NotPurchasableReason
+  order: Order!
+
+  """The quantity at the time the Order was placed"""
+  orderPlacedQuantity: Int!
+
+  """
+  Identifies a line that the OrderPricingStrategy owns, such as a free gift. Null for a line that
+  the customer added.
+  """
+  pricingKey: String
+  productVariant: ProductVariant!
+
+  """
+  The actual line price, taking into account both item discounts _and_ prorated (proportionally-distributed)
+  Order-level discounts. This value is the true economic value of the OrderLine, and is used in tax
+  and refund calculations.
+  """
+  proratedLinePrice: Money!
+
+  """The proratedLinePrice including tax"""
+  proratedLinePriceWithTax: Money!
+
+  """
+  The actual unit price, taking into account both item discounts _and_ prorated (proportionally-distributed)
+  Order-level discounts. This value is the true economic value of the OrderItem, and is used in tax
+  and refund calculations.
+  """
+  proratedUnitPrice: Money!
+
+  """The proratedUnitPrice including tax"""
+  proratedUnitPriceWithTax: Money!
+
+  """The quantity of items purchased"""
+  quantity: Int!
+
+  """
+  The Seller whose offer the line is, or null for the shop's own offer. Since 4.0.0
+  """
+  sellerId: ID
+
+  """
+  When the stock reservation of the line expires, or null when the line holds no active
+  reservation. Each change to the cart restarts the hold. Since 4.0.0
+  """
+  stockReservationExpiresAt: DateTime
+
+  """
+  The units of the line which an active stock reservation holds. It can be less than the quantity:
+  the StockReservationStrategy may limit what one line reserves. Null when the line holds no active
+  reservation. Since 4.0.0
+  """
+  stockReservedQuantity: Int
+  taxLines: [TaxLine!]!
+  taxRate: Float!
+
+  """The price of a single unit, excluding tax and discounts"""
+  unitPrice: Money!
+
+  """
+  Non-zero if the unitPrice has changed since it was initially added to Order
+  """
+  unitPriceChangeSinceAdded: Money!
+
+  """The price of a single unit, including tax but excluding discounts"""
+  unitPriceWithTax: Money!
+
+  """
+  Non-zero if the unitPriceWithTax has changed since it was initially added to Order
+  """
+  unitPriceWithTaxChangeSinceAdded: Money!
+  updatedAt: DateTime!
+}
+
+"""
+Returned when the customer tries to remove an OrderLine, or change its quantity, and the line
+doesn't allow it. See `OrderLine.customerCanRemove` and `OrderLine.customerCanChangeQuantity`.
+`removeAllOrderLines` doesn't return it: it keeps the lines that the customer may not remove.
+"""
+type OrderLineChangeNotAllowedError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+  orderLineId: ID!
+}
+
+"""
+A kit on an Order. Each component of the kit is one OrderLine of the group. The name, sku and
+featuredAsset are copies of the kit, as it was when the group was created. The prices are the sums
+of the lines. Since 4.0.0
+"""
+type OrderLineGroup implements Node {
+  createdAt: DateTime!
+  discountedLinePrice: Money!
+  discountedLinePriceWithTax: Money!
+  featuredAsset: Asset
+  id: ID!
+  linePrice: Money!
+  linePriceWithTax: Money!
+  lines: [OrderLine!]!
+  name: String!
+  productVariant: ProductVariant!
+  proratedLinePrice: Money!
+  proratedLinePriceWithTax: Money!
+
+  """The units of the kit"""
+  quantity: Int!
+
+  """The Seller whose offer the kit is, or null for the shop's own offer"""
+  sellerId: ID
+  sku: String!
+
+  """
+  The price of one kit, excluding tax and discounts: the line price of each line for the units of one kit, rounded once. A fully cancelled line adds its unit price times its `groupQuantity`
+  """
+  unitPrice: Money!
+
+  """The price of one kit, including tax but excluding discounts"""
+  unitPriceWithTax: Money!
+  updatedAt: DateTime!
+}
+
+"""
+Returned when some lines of an Order can't be bought. `setOrderMarket` returns it for the lines that
+can't be bought in the new Market, for example because they have no price in its currency, and
+changes nothing; pass `removeUnpurchasable: true` to remove these lines and move the Order. The
+transition to ArrangingPayment returns it for the lines that fail the check of the Order's lines
+(see `OrderLine.notPurchasableReason`); remove them to check out. Since 4.0.0
+"""
+type OrderLinesNotPurchasableError implements ErrorResult {
+  errorCode: ErrorCode!
+  lines: [UnpurchasableOrderLine!]!
+  message: String!
+}
+
+type OrderList implements PaginatedList {
+  items: [Order!]!
+  totalItems: Int!
+}
+
+input OrderListOptions {
+  """Allows the results to be filtered"""
+  filter: OrderFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: OrderSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+"""
+Returned when attempting to modify the contents of an Order that is not in the `AddingItems` state.
+"""
+type OrderModificationError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""
+Returned when attempting to add a Payment to an Order that is not in the `ArrangingPayment` state.
+"""
+type OrderPaymentStateError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""
+A part of the Order that the last pricing run couldn't price, or a check of its result that failed.
+"""
+type OrderPricingProblem {
+  """
+  A machine-readable reason, such as `PRICING_UNAVAILABLE`, `ROUNDING_LIMIT_EXCEEDED` or `LINE_QUANTITY_LIMITED`
+  """
+  code: String!
+
+  """A description of the problem, which may be shown to the customer"""
+  message: String!
+
+  """Set when the problem is with one OrderLine"""
+  orderLineId: ID
+
+  """Set when a chosen shipping option could not be priced"""
+  shippingLineId: ID
+}
+
+enum OrderPricingStatus {
+  ESTIMATE
+  FINAL
+}
+
+input OrderSortParameter {
+  """
+  An order is active as long as the payment process has not been completed
+  """
+  active: SortOrder
+
+  """A unique code for the Order"""
+  code: SortOrder
+  createdAt: SortOrder
+  id: SortOrder
+
+  """
+  The date & time that the Order was placed, i.e. the Customer
+  completed the checkout and the Order is no longer "active"
+  """
+  orderPlacedAt: SortOrder
+  shipping: SortOrder
+  shippingWithTax: SortOrder
+  state: SortOrder
+
+  """
+  The subTotal is the total of all OrderLines in the Order. This figure also includes any Order-level
+  discounts which have been prorated (proportionally distributed) amongst the items of each OrderLine.
+  To get a total of all OrderLines which does not account for prorated discounts, use the
+  sum of `OrderLine.discountedLinePrice` values.
+  
+  It does not include the Surcharges: see `surchargeTotal`.
+  """
+  subTotal: SortOrder
+
+  """Same as subTotal, but inclusive of tax"""
+  subTotalWithTax: SortOrder
+
+  """The total of the Surcharges"""
+  surchargeTotal: SortOrder
+
+  """Same as surchargeTotal, but inclusive of tax"""
+  surchargeTotalWithTax: SortOrder
+
+  """Equal to subTotal plus surchargeTotal plus shipping"""
+  total: SortOrder
+  totalQuantity: SortOrder
+
+  """
+  The final payable amount. Equal to subTotalWithTax plus surchargeTotalWithTax plus shippingWithTax
+  """
+  totalWithTax: SortOrder
+  updatedAt: SortOrder
+}
+
+"""Returned if there is an error in transitioning the Order state"""
+type OrderStateTransitionError implements ErrorResult {
+  errorCode: ErrorCode!
+  fromState: String!
+  message: String!
+  toState: String!
+  transitionError: String!
+}
+
+"""
+A summary of the taxes being applied to this order, grouped
+by taxRate.
+"""
+type OrderTaxSummary {
+  """The tax code of an ERP or tax engine, if it sets one"""
+  code: String
+
+  """A description of this tax"""
+  description: String!
+
+  """The total net price of OrderLines to which this taxRate applies"""
+  taxBase: Money!
+
+  """The taxRate as a percentage"""
+  taxRate: Float!
+
+  """The total tax being applied to the Order at this taxRate"""
+  taxTotal: Money!
+}
+
+enum OrderType {
+  Aggregate
+  Regular
+  Seller
+}
+
+interface PaginatedList {
+  items: [Node!]!
+  totalItems: Int!
+}
+
+"""
+Returned when attempting to verify a customer account with a password, when a password has already been set.
+"""
+type PasswordAlreadySetError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""
+Returned if the token used to reset a Customer's password is valid, but has
+expired according to the `verificationTokenDuration` setting in the AuthOptions.
+"""
+type PasswordResetTokenExpiredError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""
+Returned if the token used to reset a Customer's password is either
+invalid or does not match any expected tokens.
+"""
+type PasswordResetTokenInvalidError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""
+Returned when attempting to register or verify a customer account where the given password fails password validation.
+"""
+type PasswordValidationError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+  validationErrorMessage: String!
+}
+
+type Payment implements Node {
+  amount: Money!
+  createdAt: DateTime!
+  customFields: JSON
+  errorMessage: String
+  id: ID!
+  metadata: JSON
+  method: String!
+  refunds: [Refund!]!
+  state: String!
+  transactionId: String
+  updatedAt: DateTime!
+}
+
+"""Returned when a Payment is declined by the payment provider."""
+type PaymentDeclinedError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+  paymentErrorMessage: String!
+}
+
+"""Returned when a Payment fails due to an error."""
+type PaymentFailedError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+  paymentErrorMessage: String!
+}
+
+"""Passed as input to the `addPaymentToOrder` mutation."""
+input PaymentInput {
+  """
+  This field should contain arbitrary data passed to the specified PaymentMethodHandler's `createPayment()` method
+  as the "metadata" argument. For example, it could contain an ID for the payment and other
+  data generated by the payment provider.
+  """
+  metadata: JSON!
+
+  """
+  This field should correspond to the `code` property of a PaymentMethod.
+  """
+  method: String!
+}
+
+type PaymentMethod implements Node {
+  checker: ConfigurableOperation
+  code: String!
+  createdAt: DateTime!
+  customFields: JSON
+  description: String!
+  enabled: Boolean!
+  handler: ConfigurableOperation!
+  id: ID!
+  name: String!
+  translations: [PaymentMethodTranslation!]!
+  updatedAt: DateTime!
+}
+
+type PaymentMethodQuote {
+  code: String!
+  customFields: JSON
+  description: String!
+  eligibilityMessage: String
+  id: ID!
+  isEligible: Boolean!
+  name: String!
+}
+
+type PaymentMethodTranslation {
+  createdAt: DateTime!
+  description: String!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  updatedAt: DateTime!
+}
+
+"""
+@description
+Permissions for administrators and customers. Used to control access to
+GraphQL resolvers via the {@link Allow} decorator.
+
+## Understanding Permission.Owner
+
+`Permission.Owner` is a special permission which is used in some Vendure resolvers to indicate that that resolver should only
+be accessible to the "owner" of that resource.
+
+For example, the Shop API `activeCustomer` query resolver should only return the Customer object for the "owner" of that Customer, i.e.
+based on the activeUserId of the current session. As a result, the resolver code looks like this:
+
+@example
+```TypeScript
+\@Query()
+\@Allow(Permission.Owner)
+async activeCustomer(\@Ctx() ctx: RequestContext): Promise<Customer | undefined> {
+  const userId = ctx.activeUserId;
+  if (userId) {
+    return this.customerService.findOneByUserId(ctx, userId);
+  }
+}
+```
+
+Here we can see that the "ownership" must be enforced by custom logic inside the resolver. Since "ownership" cannot be defined generally
+nor statically encoded at build-time, any resolvers using `Permission.Owner` **must** include logic to enforce that only the owner
+of the resource has access. If not, then it is the equivalent of using `Permission.Public`.
+
+
+@docsCategory common
+"""
+enum Permission {
+  """Grants permission to approve the Listings of Sellers in a Store"""
+  ApproveListing
+
+  """Authenticated means simply that the user is logged in"""
+  Authenticated
+
+  """Grants permission to create Administrator"""
+  CreateAdministrator
+
+  """Grants permission to create ApiKey"""
+  CreateApiKey
+
+  """Grants permission to create Asset"""
+  CreateAsset
+
+  """Grants permission to create Products, Facets, Assets, Collections"""
+  CreateCatalog
+
+  """Grants permission to create Collection"""
+  CreateCollection
+
+  """Grants permission to create Country"""
+  CreateCountry
+
+  """Grants permission to create Customer"""
+  CreateCustomer
+
+  """Grants permission to create CustomerGroup"""
+  CreateCustomerGroup
+
+  """Grants permission to create CustomerPool"""
+  CreateCustomerPool
+
+  """Grants permission to create Facet"""
+  CreateFacet
+
+  """Grants permission to create Listing"""
+  CreateListing
+
+  """Grants permission to create Market"""
+  CreateMarket
+
+  """Grants permission to create Order"""
+  CreateOrder
+
+  """Grants permission to create PaymentMethod"""
+  CreatePaymentMethod
+
+  """Grants permission to create PriceList"""
+  CreatePriceList
+
+  """Grants permission to create Product"""
+  CreateProduct
+
+  """Grants permission to create Promotion"""
+  CreatePromotion
+
+  """Grants permission to create Role"""
+  CreateRole
+
+  """Grants permission to create SalesChannel"""
+  CreateSalesChannel
+
+  """Grants permission to create Seller"""
+  CreateSeller
+
+  """
+  Grants permission to create PaymentMethods, ShippingMethods, TaxCategories, TaxRates, Zones, Countries, System & GlobalSettings
+  """
+  CreateSettings
+
+  """Grants permission to create ShippingMethod"""
+  CreateShippingMethod
+
+  """Grants permission to create StockLocation"""
+  CreateStockLocation
+
+  """Grants permission to create Store"""
+  CreateStore
+
+  """Grants permission to create System"""
+  CreateSystem
+
+  """Grants permission to create Tag"""
+  CreateTag
+
+  """Grants permission to create TaxCategory"""
+  CreateTaxCategory
+
+  """Grants permission to create TaxRate"""
+  CreateTaxRate
+
+  """Grants permission to create Zone"""
+  CreateZone
+
+  """Grants permission to delete Administrator"""
+  DeleteAdministrator
+
+  """Grants permission to delete ApiKey"""
+  DeleteApiKey
+
+  """Grants permission to delete Asset"""
+  DeleteAsset
+
+  """Grants permission to delete Products, Facets, Assets, Collections"""
+  DeleteCatalog
+
+  """Grants permission to delete Collection"""
+  DeleteCollection
+
+  """Grants permission to delete Country"""
+  DeleteCountry
+
+  """Grants permission to delete Customer"""
+  DeleteCustomer
+
+  """Grants permission to delete CustomerGroup"""
+  DeleteCustomerGroup
+
+  """Grants permission to delete CustomerPool"""
+  DeleteCustomerPool
+
+  """Grants permission to delete Facet"""
+  DeleteFacet
+
+  """Grants permission to delete Listing"""
+  DeleteListing
+
+  """Grants permission to delete Market"""
+  DeleteMarket
+
+  """Grants permission to delete Order"""
+  DeleteOrder
+
+  """Grants permission to delete PaymentMethod"""
+  DeletePaymentMethod
+
+  """Grants permission to delete PriceList"""
+  DeletePriceList
+
+  """Grants permission to delete Product"""
+  DeleteProduct
+
+  """Grants permission to delete Promotion"""
+  DeletePromotion
+
+  """Grants permission to delete Role"""
+  DeleteRole
+
+  """Grants permission to delete SalesChannel"""
+  DeleteSalesChannel
+
+  """Grants permission to delete Seller"""
+  DeleteSeller
+
+  """
+  Grants permission to delete PaymentMethods, ShippingMethods, TaxCategories, TaxRates, Zones, Countries, System & GlobalSettings
+  """
+  DeleteSettings
+
+  """Grants permission to delete ShippingMethod"""
+  DeleteShippingMethod
+
+  """Grants permission to delete StockLocation"""
+  DeleteStockLocation
+
+  """Grants permission to delete Store"""
+  DeleteStore
+
+  """Grants permission to delete System"""
+  DeleteSystem
+
+  """Grants permission to delete Tag"""
+  DeleteTag
+
+  """Grants permission to delete TaxCategory"""
+  DeleteTaxCategory
+
+  """Grants permission to delete TaxRate"""
+  DeleteTaxRate
+
+  """Grants permission to delete Zone"""
+  DeleteZone
+
+  """
+  Grants permission to log in to the storefront as a Customer, and to list and end those sessions
+  """
+  ImpersonateCustomer
+
+  """Owner means the user owns this entity, e.g. a Customer's own Order"""
+  Owner
+
+  """Public means any unauthenticated user may perform the operation"""
+  Public
+
+  """Grants permission to read Administrator"""
+  ReadAdministrator
+
+  """Grants permission to read ApiKey"""
+  ReadApiKey
+
+  """Grants permission to read Asset"""
+  ReadAsset
+
+  """Grants permission to read Products, Facets, Assets, Collections"""
+  ReadCatalog
+
+  """Grants permission to read Collection"""
+  ReadCollection
+
+  """Grants permission to read Country"""
+  ReadCountry
+
+  """Grants permission to read Customer"""
+  ReadCustomer
+
+  """Grants permission to read CustomerGroup"""
+  ReadCustomerGroup
+
+  """Grants permission to read CustomerPool"""
+  ReadCustomerPool
+
+  """Grants permission to read Facet"""
+  ReadFacet
+
+  """Grants permission to read Listing"""
+  ReadListing
+
+  """Grants permission to read Market"""
+  ReadMarket
+
+  """Grants permission to read Order"""
+  ReadOrder
+
+  """Grants permission to read PaymentMethod"""
+  ReadPaymentMethod
+
+  """
+  Grants permission to read every Customer of the CustomerPool of the active Store, not only those linked to the Store
+  """
+  ReadPoolCustomers
+
+  """Grants permission to read PriceList"""
+  ReadPriceList
+
+  """Grants permission to read Product"""
+  ReadProduct
+
+  """Grants permission to read Promotion"""
+  ReadPromotion
+
+  """Grants permission to read Role"""
+  ReadRole
+
+  """Grants permission to read SalesChannel"""
+  ReadSalesChannel
+
+  """
+  Grants permission to read the decrypted value of custom fields and config args marked as `secret`
+  """
+  ReadSecret
+
+  """Grants permission to read Seller"""
+  ReadSeller
+
+  """
+  Grants permission to read PaymentMethods, ShippingMethods, TaxCategories, TaxRates, Zones, Countries, System & GlobalSettings
+  """
+  ReadSettings
+
+  """Grants permission to read ShippingMethod"""
+  ReadShippingMethod
+
+  """Grants permission to read StockLocation"""
+  ReadStockLocation
+
+  """Grants permission to read Store"""
+  ReadStore
+
+  """Grants permission to read System"""
+  ReadSystem
+
+  """Grants permission to read Tag"""
+  ReadTag
+
+  """Grants permission to read TaxCategory"""
+  ReadTaxCategory
+
+  """Grants permission to read TaxRate"""
+  ReadTaxRate
+
+  """Grants permission to read Zone"""
+  ReadZone
+
+  """SuperAdmin has unrestricted access to all operations"""
+  SuperAdmin
+
+  """Grants permission to update Administrator"""
+  UpdateAdministrator
+
+  """Grants permission to update ApiKey"""
+  UpdateApiKey
+
+  """Grants permission to update Asset"""
+  UpdateAsset
+
+  """Grants permission to update Products, Facets, Assets, Collections"""
+  UpdateCatalog
+
+  """Grants permission to update Collection"""
+  UpdateCollection
+
+  """Grants permission to update Country"""
+  UpdateCountry
+
+  """Grants permission to update Customer"""
+  UpdateCustomer
+
+  """Grants permission to update CustomerGroup"""
+  UpdateCustomerGroup
+
+  """Grants permission to update CustomerPool"""
+  UpdateCustomerPool
+
+  """Grants permission to update Facet"""
+  UpdateFacet
+
+  """Grants permission to update GlobalSettings"""
+  UpdateGlobalSettings
+
+  """Grants permission to update Listing"""
+  UpdateListing
+
+  """Grants permission to update Market"""
+  UpdateMarket
+
+  """Grants permission to update Order"""
+  UpdateOrder
+
+  """Grants permission to update PaymentMethod"""
+  UpdatePaymentMethod
+
+  """
+  Grants permission to change the email address of a Customer who is also linked to another Store of the pool
+  """
+  UpdatePoolCustomers
+
+  """Grants permission to update PriceList"""
+  UpdatePriceList
+
+  """Grants permission to update Product"""
+  UpdateProduct
+
+  """Grants permission to update Promotion"""
+  UpdatePromotion
+
+  """Grants permission to update Role"""
+  UpdateRole
+
+  """Grants permission to update SalesChannel"""
+  UpdateSalesChannel
+
+  """Grants permission to update Seller"""
+  UpdateSeller
+
+  """
+  Grants permission to update PaymentMethods, ShippingMethods, TaxCategories, TaxRates, Zones, Countries, System & GlobalSettings
+  """
+  UpdateSettings
+
+  """Grants permission to update ShippingMethod"""
+  UpdateShippingMethod
+
+  """Grants permission to update StockLocation"""
+  UpdateStockLocation
+
+  """Grants permission to update Store"""
+  UpdateStore
+
+  """Grants permission to update System"""
+  UpdateSystem
+
+  """Grants permission to update Tag"""
+  UpdateTag
+
+  """Grants permission to update TaxCategory"""
+  UpdateTaxCategory
+
+  """Grants permission to update TaxRate"""
+  UpdateTaxRate
+
+  """Grants permission to update Zone"""
+  UpdateZone
+}
+
+"""
+Money added to or taken off a part of the Order. Discount and Charge implement it.
+"""
+interface PriceAdjustment {
+  adjustmentSource: String!
+  amount: Money!
+  amountWithTax: Money!
+  description: String!
+}
+
+"""The price range where the result has more than one price"""
+type PriceRange {
+  max: Money!
+  min: Money!
+}
+
+"""A range of prices, both inclusive. Since 4.0.0"""
+input PriceRangeInput {
+  max: Money!
+  min: Money!
+}
+
+type Product implements Node {
+  assets: [Asset!]!
+  collections: [Collection!]!
+  createdAt: DateTime!
+  customFields: JSON
+  description: String!
+  enabled: Boolean!
+  facetValues: [FacetValue!]!
+  featuredAsset: Asset
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  optionGroups: [ProductOptionGroup!]!
+  slug: String!
+  translations: [ProductTranslation!]!
+  updatedAt: DateTime!
+
+  """Returns a paginated, sortable, filterable list of ProductVariants"""
+  variantList(options: ProductVariantListOptions): ProductVariantList!
+
+  """Returns all ProductVariants"""
+  variants: [ProductVariant!]!
+}
+
+input ProductFilterParameter {
+  _and: [ProductFilterParameter!]
+  _or: [ProductFilterParameter!]
+  createdAt: DateOperators
+  description: StringOperators
+  enabled: BooleanOperators
+  id: IDOperators
+  languageCode: StringOperators
+  name: StringOperators
+  slug: StringOperators
+  updatedAt: DateOperators
+}
+
+type ProductList implements PaginatedList {
+  items: [Product!]!
+  totalItems: Int!
+}
+
+input ProductListOptions {
+  """Allows the results to be filtered"""
+  filter: ProductFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: ProductSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+type ProductOption implements Node {
+  code: String!
+  createdAt: DateTime!
+  customFields: JSON
+  group: ProductOptionGroup!
+  groupId: ID!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  translations: [ProductOptionTranslation!]!
+  updatedAt: DateTime!
+}
+
+type ProductOptionGroup implements Node {
+  code: String!
+  createdAt: DateTime!
+  customFields: JSON
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  options: [ProductOption!]!
+
+  """The number of products that use this option group"""
+  productCount: Int!
+  translations: [ProductOptionGroupTranslation!]!
+  updatedAt: DateTime!
+}
+
+type ProductOptionGroupTranslation {
+  createdAt: DateTime!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  updatedAt: DateTime!
+}
+
+type ProductOptionTranslation {
+  createdAt: DateTime!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  updatedAt: DateTime!
+}
+
+input ProductSortParameter {
+  createdAt: SortOrder
+  description: SortOrder
+  enabled: SortOrder
+  id: SortOrder
+  name: SortOrder
+  slug: SortOrder
+  updatedAt: SortOrder
+}
+
+type ProductTranslation {
+  createdAt: DateTime!
+  description: String!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  slug: String!
+  updatedAt: DateTime!
+}
+
+type ProductVariant implements Node {
+  assets: [Asset!]!
+  createdAt: DateTime!
+
+  """The currency of `price` and `priceWithTax`: that of the active Market."""
+  currencyCode: CurrencyCode!
+  customFields: JSON
+
+  """
+  The offer which the configured OfferSelectionStrategy selects among `offers` (the "buy box"): by
+  default the cheapest offer the buyer can buy, preferring one with stock, and the shop's own on a
+  tie. For a logged-in Customer in the Shop API it compares their buyer prices. Null when there is
+  no offer. Since 4.0.0
+  """
+  defaultOffer: Offer
+  facetValues: [FacetValue!]!
+  featuredAsset: Asset
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+
+  """
+  The offers of the ProductVariant in the active Store and Market: the shop's own, if the Store
+  sells it, and one for each Seller with a LISTED Listing of it there. Since 4.0.0
+  """
+  offers: [Offer!]!
+  options: [ProductOption!]!
+
+  """
+  The catalog price in the active Store, without tax. It is null when the ProductVariant has no
+  price, and never 0 for a missing price: see `purchasable` for the reason. Since 4.0.0 it is nullable.
+  
+  It is the price of the shop's own offer, which the cart charges, also when a Seller offers the
+  ProductVariant at another price. The Sellers' offers are in `offers` and `defaultOffer`.
+  """
+  price: Money
+
+  """
+  The catalog price in the active Store, with tax. It is null when the ProductVariant has no
+  price. Since 4.0.0 it is nullable. It is the shop's own offer, as for `price`.
+  """
+  priceWithTax: Money
+  product: Product!
+  productId: ID!
+
+  """
+  Whether the ProductVariant can be bought in the active Store and, if not, why. It is the
+  status of the shop's own offer, as for `price`. Since 4.0.0
+  """
+  purchasable: PurchasableStatus!
+  sku: String!
+
+  """The stock level of the shop's own offer, as for `price`"""
+  stockLevel: String!
+  taxCategory: TaxCategory!
+  taxRateApplied: TaxRate!
+  translations: [ProductVariantTranslation!]!
+  updatedAt: DateTime!
+}
+
+input ProductVariantFilterParameter {
+  _and: [ProductVariantFilterParameter!]
+  _or: [ProductVariantFilterParameter!]
+  createdAt: DateOperators
+
+  """The currency of `price` and `priceWithTax`: that of the active Market."""
+  currencyCode: StringOperators
+  id: IDOperators
+  languageCode: StringOperators
+  name: StringOperators
+
+  """
+  The catalog price in the active Store, without tax. It is null when the ProductVariant has no
+  price, and never 0 for a missing price: see `purchasable` for the reason. Since 4.0.0 it is nullable.
+  
+  It is the price of the shop's own offer, which the cart charges, also when a Seller offers the
+  ProductVariant at another price. The Sellers' offers are in `offers` and `defaultOffer`.
+  """
+  price: NumberOperators
+
+  """
+  The catalog price in the active Store, with tax. It is null when the ProductVariant has no
+  price. Since 4.0.0 it is nullable. It is the shop's own offer, as for `price`.
+  """
+  priceWithTax: NumberOperators
+  productId: IDOperators
+  sku: StringOperators
+
+  """The stock level of the shop's own offer, as for `price`"""
+  stockLevel: StringOperators
+  updatedAt: DateOperators
+}
+
+type ProductVariantList implements PaginatedList {
+  items: [ProductVariant!]!
+  totalItems: Int!
+}
+
+input ProductVariantListOptions {
+  """Allows the results to be filtered"""
+  filter: ProductVariantFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: ProductVariantSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+input ProductVariantSortParameter {
+  createdAt: SortOrder
+  id: SortOrder
+  name: SortOrder
+
+  """
+  The catalog price in the active Store, without tax. It is null when the ProductVariant has no
+  price, and never 0 for a missing price: see `purchasable` for the reason. Since 4.0.0 it is nullable.
+  
+  It is the price of the shop's own offer, which the cart charges, also when a Seller offers the
+  ProductVariant at another price. The Sellers' offers are in `offers` and `defaultOffer`.
+  """
+  price: SortOrder
+
+  """
+  The catalog price in the active Store, with tax. It is null when the ProductVariant has no
+  price. Since 4.0.0 it is nullable. It is the shop's own offer, as for `price`.
+  """
+  priceWithTax: SortOrder
+  productId: SortOrder
+  sku: SortOrder
+
+  """The stock level of the shop's own offer, as for `price`"""
+  stockLevel: SortOrder
+  updatedAt: SortOrder
+}
+
+type ProductVariantTranslation {
+  createdAt: DateTime!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  updatedAt: DateTime!
+}
+
+type Promotion implements Node {
+  actions: [ConfigurableOperation!]!
+  conditions: [ConfigurableOperation!]!
+  couponCode: String
+  createdAt: DateTime!
+  customFields: JSON
+  description: String!
+  enabled: Boolean!
+  endsAt: DateTime
+  id: ID!
+  name: String!
+  perCustomerUsageLimit: Int
+  startsAt: DateTime
+  translations: [PromotionTranslation!]!
+  updatedAt: DateTime!
+  usageLimit: Int
+}
+
+type PromotionList implements PaginatedList {
+  items: [Promotion!]!
+  totalItems: Int!
+}
+
+type PromotionTranslation {
+  createdAt: DateTime!
+  description: String!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  updatedAt: DateTime!
+}
+
+type Province implements Node & Region {
+  code: String!
+  createdAt: DateTime!
+  customFields: JSON
+  enabled: Boolean!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  parent: Region
+  parentId: ID
+  translations: [RegionTranslation!]!
+  type: String!
+  updatedAt: DateTime!
+}
+
+type ProvinceList implements PaginatedList {
+  items: [Province!]!
+  totalItems: Int!
+}
+
+type PublicPaymentMethod {
+  code: String!
+  customFields: JSON
+  description: String
+  id: ID!
+  name: String!
+  translations: [PaymentMethodTranslation!]!
+}
+
+type PublicShippingMethod {
+  code: String!
+  customFields: JSON
+  description: String
+  id: ID!
+  name: String!
+  translations: [ShippingMethodTranslation!]!
+}
+
+"""
+Whether a ProductVariant can be bought, and the reason when it cannot. Since 4.0.0
+"""
+type PurchasableStatus {
+  isPurchasable: Boolean!
+
+  """The reason the ProductVariant cannot be bought, or null when it can"""
+  reason: NotPurchasableReason
+}
+
+type Query {
+  """
+  What the active buyer may see of the catalog. A response cache that keys on the Store, Market
+  and SalesChannel can add the hash, so that buyers who see different catalogs get different
+  cached responses. The response of this query is that of the session: do not serve it from a
+  shared cache. Since 4.0.0
+  """
+  activeBuyerVisibility: BuyerVisibility!
+
+  """The active Customer"""
+  activeCustomer: Customer
+
+  """
+  Returns the Administrator and the time limit if an Administrator is logged in as the Customer
+  in the current session. Null for every other session. Since 4.0.0
+  """
+  activeImpersonation: ActiveImpersonation
+
+  """
+  The active Order. Will be `null` until an Order is created via `addItemToOrder`. Once an Order reaches the
+  state of `PaymentAuthorized` or `PaymentSettled`, then that Order is no longer considered "active" and this
+  query will once again return `null`.
+  """
+  activeOrder: Order
+
+  """Get active payment methods"""
+  activePaymentMethods: [PublicPaymentMethod]!
+
+  """
+  The scope of the request: the Store, Market and SalesChannel which its SalesChannel token and
+  Market header select. Since 4.0.0
+  """
+  activeScope: ActiveScope!
+
+  """Get active shipping methods"""
+  activeShippingMethods: [PublicShippingMethod]!
+
+  """An array of supported Countries"""
+  availableCountries: [Country!]!
+
+  """
+  The unit price of a ProductVariant that the configured ProductVariantBuyerPriceStrategy
+  calculates for the active Customer and the given quantity, for example for a product detail
+  page. Unlike `ProductVariant.price` and `ProductVariant.priceWithTax`, which give the price of
+  the shop's own offer, this is the price that the default cart pricing starts from. No Order is needed.
+  
+  It is `null` when the variant does not exist or is deleted, when the variant or its Product is
+  not available in the active Store, or when the strategy gives no price for this buyer, for
+  example for a price on request.
+  
+  When OrderLine custom fields are defined, the query also has a `customFields` argument, with
+  the same input type as `addItemToOrder`. To get the same price as the cart, pass the same
+  values that you pass as `customFields` to `addItemToOrder`.
+  
+  This is the base unit price of the buyer, not a guarantee of the final cart price. For
+  example, the tax rate comes from the tax zone of the session, and the cart uses the tax zone
+  of the Order.
+  
+  The price is that of the shop's own offer, or with `sellerId` that of the Seller's offer (see
+  `ProductVariant.offers`). It is `null` when that offer doesn't exist in the active Store. Since 4.0.0
+  """
+  buyerPrice(productVariantId: ID!, quantity: Int = 1, sellerId: ID): BuyerPrice
+
+  """
+  The buyer prices of several ProductVariants in one request, for example for a product list
+  page. Gives one result for each input, in the order of the input. A result is `null` for the
+  same reasons as in the `buyerPrice` query. The number of inputs must not be more than the
+  `shopListQueryLimit` of the API options. Since 4.0.0
+  """
+  buyerPrices(input: [BuyerPriceInput!]!): [BuyerPrice]!
+
+  """
+  Returns a Collection either by its id or slug. If neither 'id' nor 'slug' is specified, an error will result.
+  """
+  collection(id: ID, slug: String): Collection
+
+  """A list of Collections available to the shop"""
+  collections(options: CollectionListOptions): CollectionList!
+
+  """
+  Returns a list of payment methods and their eligibility based on the current active Order
+  """
+  eligiblePaymentMethods: [PaymentMethodQuote!]!
+
+  """
+  Returns a list of eligible shipping methods based on the current active Order
+  """
+  eligibleShippingMethods: [ShippingMethodQuote!]!
+
+  """Returns a Facet by its id"""
+  facet(id: ID!): Facet
+
+  """A list of Facets available to the shop"""
+  facets(options: FacetListOptions): FacetList!
+
+  """Returns information about the current authenticated User"""
+  me: CurrentUser
+
+  """
+  Returns the possible next states that the activeOrder can transition to
+  """
+  nextOrderStates: [String!]!
+
+  """
+  Returns an Order based on the id. Note that in the Shop API, only orders belonging to the
+  currently-authenticated User may be queried.
+  """
+  order(id: ID!): Order
+
+  """
+  Returns an Order based on the order `code`. For guest Orders (i.e. Orders placed by non-authenticated Customers)
+  this query will only return the Order within 2 hours of the Order being placed. This allows an Order confirmation
+  screen to be shown immediately after completion of a guest checkout, yet prevents security risks of allowing
+  general anonymous access to Order data.
+  """
+  orderByCode(code: String!): Order
+
+  """
+  Get a Product either by id or slug. If neither 'id' nor 'slug' is specified, an error will result.
+  """
+  product(id: ID, slug: String): Product
+
+  """Get a list of Products"""
+  products(options: ProductListOptions): ProductList!
+
+  """Search Products based on the criteria set by the `SearchInput`"""
+  search(input: SearchInput!): SearchResponse!
+}
+
+union RefreshCustomerVerificationResult = NativeAuthStrategyError | Success
+
+type Refund implements Node {
+  """
+  Recorded for Refunds created before v4.0 only. The amount refunded is `total`.
+  """
+  adjustment: Money!
+  createdAt: DateTime!
+  customFields: JSON
+
+  """
+  The refund destination code, if a non-default destination was used.
+  When null, the refund was directed to the original payment method.
+  """
+  destination: String
+  id: ID!
+
+  """
+  Recorded for Refunds created before v4.0 only. The amount refunded is `total`.
+  """
+  items: Money!
+  lines: [RefundLine!]!
+  metadata: JSON
+  method: String
+  paymentId: ID!
+  reason: String
+
+  """
+  Recorded for Refunds created before v4.0 only. The amount refunded is `total`.
+  """
+  shipping: Money!
+  state: String!
+  total: Money!
+  transactionId: String
+  updatedAt: DateTime!
+}
+
+type RefundLine {
+  orderLine: OrderLine!
+  orderLineId: ID!
+  quantity: Int!
+  refund: Refund!
+  refundId: ID!
+}
+
+interface Region implements Node {
+  code: String!
+  createdAt: DateTime!
+  enabled: Boolean!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  parent: Region
+  parentId: ID
+  translations: [RegionTranslation!]!
+  type: String!
+  updatedAt: DateTime!
+}
+
+type RegionTranslation {
+  createdAt: DateTime!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  updatedAt: DateTime!
+}
+
+union RegisterCustomerAccountResult = MissingPasswordError | NativeAuthStrategyError | PasswordValidationError | Success
+
+input RegisterCustomerInput {
+  emailAddress: String!
+  firstName: String
+  lastName: String
+  password: String
+  phoneNumber: String
+  title: String
+}
+
+type RelationCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
+  description: [LocalizedString!]
+  entity: String!
+  internal: Boolean
+  label: [LocalizedString!]
+  list: Boolean!
+  name: String!
+  nullable: Boolean
+  readonly: Boolean
+  requiresPermission: [Permission!]
+  scalarFields: [String!]!
+  scope: CustomFieldScope!
+  secret: Boolean
+  type: String!
+  ui: JSON
+}
+
+union RemoveCouponCodeResult = Order | OrderModificationError
+
+union RemoveOrderItemsResult = Order | OrderInterceptorError | OrderLineChangeNotAllowedError | OrderModificationError
+
+union RequestPasswordResetResult = NativeAuthStrategyError | Success
+
+union RequestUpdateCustomerEmailAddressResult = EmailAddressConflictError | InvalidCredentialsError | NativeAuthStrategyError | Success
+
+union ResetPasswordResult = CurrentUser | NativeAuthStrategyError | NotVerifiedError | PasswordResetTokenExpiredError | PasswordResetTokenInvalidError | PasswordValidationError
+
+type Role implements Node {
+  code: String!
+  createdAt: DateTime!
+  customFields: JSON
+  description: String!
+  id: ID!
+  permissions: [Permission!]!
+  updatedAt: DateTime!
+}
+
+type RoleList implements PaginatedList {
+  items: [Role!]!
+  totalItems: Int!
+}
+
+"""
+Where a sale happens, such as a web storefront, an app or a till. See the SalesChannel entity.
+
+Since 4.0.0
+"""
+type SalesChannel implements Node {
+  """
+  The Markets which requests through the SalesChannel may be in. Empty means every Market of the Store
+  """
+  allowedMarkets: [Market!]!
+
+  """Identifies the SalesChannel within its Store"""
+  code: String!
+  createdAt: DateTime!
+  customFields: JSON
+
+  """The Market of requests which name none. One of the allowed Markets"""
+  defaultMarket: Market
+  id: ID!
+
+  """True for the Store's default SalesChannel"""
+  isDefault: Boolean!
+  store: Store!
+  storeId: ID!
+
+  """The token which Shop API requests send to name the SalesChannel"""
+  token: String!
+  updatedAt: DateTime!
+}
+
+input SearchInput {
+  collectionId: ID
+  collectionIds: [ID!]
+  collectionSlug: String
+  collectionSlugs: [String!]
+  facetValueFilters: [FacetValueFilterInput!]
+  groupByProduct: Boolean
+
+  """
+  Only results whose price in the Market is in the range. A result without a price is left out. Since 4.0.0
+  """
+  priceRange: PriceRangeInput
+
+  """
+  Only results whose price with tax in the Market is in the range. A result without a price is left out. Since 4.0.0
+  """
+  priceRangeWithTax: PriceRangeInput
+
+  """
+  Only results which can be bought (true), or only those which cannot (false). See SearchResult.purchasable. Since 4.0.0
+  """
+  purchasable: Boolean
+  skip: Int
+  sort: SearchResultSortParameter
+  take: Int
+  term: String
+}
+
+type SearchReindexResponse {
+  success: Boolean!
+}
+
+type SearchResponse {
+  collections: [CollectionResult!]!
+  facetValues: [FacetValueResult!]!
+  items: [SearchResult!]!
+
+  """The prices of the results. Since 4.0.0"""
+  prices: SearchResponsePriceData!
+  totalItems: Int!
+}
+
+"""
+The lowest and highest price of the results, after every filter. Results without a price are left
+out, and a range is null when no result has a price. Since 4.0.0
+"""
+type SearchResponsePriceData {
+  range: PriceRange
+  rangeWithTax: PriceRange
+}
+
+type SearchResult {
+  """An array of ids of the Collections in which this result appears"""
+  collectionIds: [ID!]!
+
+  """
+  The currency of the Market of the request, or null when the request has no Market
+  """
+  currencyCode: CurrencyCode
+  description: String!
+  facetIds: [ID!]!
+  facetValueIds: [ID!]!
+
+  """
+  The lowest and highest price of all offers of the result with a price in the Market: the shop's and
+  those of the Sellers with a LISTED Listing. Null when no offer has a price. Since 4.0.0
+  """
+  offerPriceRange: PriceRange
+
+  """As offerPriceRange, with tax. Since 4.0.0"""
+  offerPriceRangeWithTax: PriceRange
+
+  """
+  The price in the Market of the request, or null without one: see SearchResultPrice
+  """
+  price: SearchResultPrice
+
+  """
+  The price with tax in the Market of the request, or null without one: see SearchResultPrice
+  """
+  priceWithTax: SearchResultPrice
+  productAsset: SearchResultAsset
+  productId: ID!
+  productName: String!
+  productVariantAsset: SearchResultAsset
+  productVariantId: ID!
+  productVariantName: String!
+
+  """
+  Whether the result can be bought in the Market of the request: its default offer is on sale there,
+  has a price and has stock. A grouped result can be bought when one of its variants can. Since 4.0.0
+  """
+  purchasable: PurchasableStatus!
+
+  """
+  A relevance score for the result. Differs between database implementations
+  """
+  score: Float!
+  sku: String!
+  slug: String!
+}
+
+type SearchResultAsset {
+  focalPoint: Coordinate
+  id: ID!
+  preview: String!
+}
+
+"""
+The price of a search result product, either as a range or as a single price. It is the price of
+the default offer (the buy box) in the Market of the request. A variant without a price in the
+Market has a null price, and is sorted after the variants with a price.
+"""
+union SearchResultPrice = PriceRange | SinglePrice
+
+input SearchResultSortParameter {
+  name: SortOrder
+  price: SortOrder
+}
+
+type Seller implements Node {
+  createdAt: DateTime!
+  customFields: JSON
+  id: ID!
+  name: String!
+  translations: [SellerTranslation!]!
+  updatedAt: DateTime!
+}
+
+"""
+Holds a Seller's localized custom field values for one language.
+The Seller's own fields, such as `name`, are not translated.
+"""
+type SellerTranslation {
+  createdAt: DateTime!
+  id: ID!
+  languageCode: LanguageCode!
+  updatedAt: DateTime!
+}
+
+union SetCustomerForOrderResult = AlreadyLoggedInError | EmailAddressConflictError | GuestCheckoutError | NoActiveOrderError | Order | OrderModificationError
+
+union SetOrderMarketResult = Order | OrderInterceptorError | OrderLinesNotPurchasableError | OrderModificationError | ShippingCountryNotInMarketError
+
+union SetOrderShippingMethodResult = IneligibleShippingMethodError | NoActiveOrderError | Order | OrderModificationError
+
+"""
+Returned when an Order can't move to another Market because its shipping address is in a country
+which that Market does not ship to. Nothing is changed. Since 4.0.0
+"""
+type ShippingCountryNotInMarketError implements ErrorResult {
+  countryCode: String!
+  errorCode: ErrorCode!
+  marketCode: String!
+  message: String!
+}
+
+type ShippingLine {
+  customFields: JSON
+  discountedPrice: Money!
+  discountedPriceWithTax: Money!
+  discounts: [Discount!]!
+  id: ID!
+  price: Money!
+  priceWithTax: Money!
+
+  """
+  Null for a shipping line with no ShippingMethod, such as the shipping of an order imported
+  from another platform. Its price is fixed.
+  """
+  shippingMethod: ShippingMethod
+
+  """
+  The code of the chosen ShippingOption, as returned by the ShippingCalculator. Null when the calculator returns a single result without a code.
+  """
+  shippingOptionCode: String
+
+  """
+  The name of the chosen ShippingOption, as returned by the ShippingCalculator the last time the ShippingLine was priced
+  """
+  shippingOptionName: String
+  taxLines: [TaxLine!]!
+}
+
+type ShippingMethod implements Node {
+  calculator: ConfigurableOperation!
+  checker: ConfigurableOperation!
+  code: String!
+  createdAt: DateTime!
+  customFields: JSON
+  description: String!
+  fulfillmentHandlerCode: String!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  translations: [ShippingMethodTranslation!]!
+  updatedAt: DateTime!
+}
+
+type ShippingMethodList implements PaginatedList {
+  items: [ShippingMethod!]!
+  totalItems: Int!
+}
+
+type ShippingMethodQuote {
+  code: String!
+  customFields: JSON
+  description: String!
+  id: ID!
+
+  """
+  Any optional metadata returned by the ShippingCalculator in the ShippingCalculationResult
+  """
+  metadata: JSON
+  name: String!
+
+  """
+  Every ShippingOption offered by this ShippingMethod, cheapest first. A ShippingCalculator which
+  returns a single result yields one option, with the `code` the calculator gave it, or null if it
+  gave none. The `price`, `priceWithTax` and `metadata` fields above are those of the cheapest option.
+  """
+  options: [ShippingOptionQuote!]!
+  price: Money!
+  priceWithTax: Money!
+}
+
+input ShippingMethodSelectionInput {
+  shippingMethodId: ID!
+
+  """
+  The `code` of one of the ShippingMethod's options. If omitted, the cheapest option is used.
+  """
+  shippingOptionCode: String
+}
+
+type ShippingMethodTranslation {
+  createdAt: DateTime!
+  description: String!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  updatedAt: DateTime!
+}
+
+"""
+One priced option offered by a ShippingMethod, such as a carrier service ("UPS Ground",
+"UPS Next Day Air") returned by a carrier API.
+"""
+type ShippingOptionQuote {
+  """
+  Identifies the option within its ShippingMethod. Pass it as the `shippingOptionCode` of a ShippingMethodSelectionInput to select this option.
+  """
+  code: String
+  metadata: JSON
+  name: String
+  price: Money!
+  priceWithTax: Money!
+}
+
+"""The price value where the result has a single price"""
+type SinglePrice {
+  value: Money!
+}
+
+enum SortOrder {
+  ASC
+  DESC
+}
+
+union StartImpersonationSessionResult = CurrentUser | InvalidImpersonationCodeError
+
+"""
+A brand's or tenant's order book, team and merchandising. It sells into one or more Markets,
+through one or more SalesChannels, and its customers come from one CustomerPool. See the Store
+entity.
+
+Since 4.0.0
+"""
+type Store implements Node {
+  """
+  A unique code which identifies the Store, for example in the Store header of a request
+  """
+  code: String!
+  createdAt: DateTime!
+  customFields: JSON
+
+  """The language of the Store's admin contexts, which have no Market"""
+  defaultLanguageCode: LanguageCode!
+
+  """The Market of requests which name none"""
+  defaultMarket: Market!
+  id: ID!
+
+  """
+  The stock level below which a variant with useStoreOutOfStockThreshold may not be sold
+  """
+  outOfStockThreshold: Int!
+
+  """
+  Whether inventory is tracked for the variants whose trackInventory is INHERIT
+  """
+  trackInventory: Boolean!
+  updatedAt: DateTime!
+}
+
+type StringCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
+  description: [LocalizedString!]
+  internal: Boolean
+  label: [LocalizedString!]
+  length: Int
+  list: Boolean!
+  name: String!
+  nullable: Boolean
+  options: [StringFieldOption!]
+  pattern: String
+  readonly: Boolean
+  requiresPermission: [Permission!]
+  scope: CustomFieldScope!
+  secret: Boolean
+  type: String!
+  ui: JSON
+}
+
+type StringFieldOption {
+  label: [LocalizedString!]
+  value: String!
+}
+
+"""Operators for filtering on a list of String fields"""
+input StringListOperators {
+  inList: String!
+}
+
+"""Operators for filtering on a String field"""
+input StringOperators {
+  contains: String
+  eq: String
+  in: [String!]
+  isNull: Boolean
+  notContains: String
+  notEq: String
+  notIn: [String!]
+  regex: String
+}
+
+type StringStructFieldConfig implements StructField {
+  description: [LocalizedString!]
+  label: [LocalizedString!]
+  length: Int
+  list: Boolean!
+  name: String!
+  options: [StringFieldOption!]
+  pattern: String
+  type: String!
+  ui: JSON
+}
+
+type StructCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
+  description: [LocalizedString!]
+  fields: [StructFieldConfig!]!
+  internal: Boolean
+  label: [LocalizedString!]
+  list: Boolean!
+  name: String!
+  nullable: Boolean
+  readonly: Boolean
+  requiresPermission: [Permission!]
+  scope: CustomFieldScope!
+  secret: Boolean
+  type: String!
+  ui: JSON
+}
+
+interface StructField {
+  description: [LocalizedString!]
+  label: [LocalizedString!]
+  list: Boolean
+  name: String!
+  type: String!
+  ui: JSON
+}
+
+union StructFieldConfig = BooleanStructFieldConfig | DateTimeStructFieldConfig | FloatStructFieldConfig | IntStructFieldConfig | StringStructFieldConfig | TextStructFieldConfig
+
+"""
+Indicates that an operation succeeded, where we do not want to return any more specific information.
+"""
+type Success {
+  success: Boolean!
+}
+
+type Surcharge implements Node {
+  createdAt: DateTime!
+  description: String!
+  id: ID!
+  price: Money!
+  priceWithTax: Money!
+  sku: String
+
+  """
+  Who owns the Surcharge: `INTENT` for one that an admin or a plugin added, `PRICING` for a part
+  that the OrderPricingStrategy returned. Each pricing run replaces the values of the `PRICING`
+  surcharges, and they keep their IDs while the strategy returns as many.
+  """
+  source: SurchargeSource!
+  taxLines: [TaxLine!]!
+  taxRate: Float!
+
+  """
+  `surcharge` by default, or a type that an OrderPricingStrategy sets, such as `rounding` or `fee`
+  """
+  type: String!
+  updatedAt: DateTime!
+}
+
+enum SurchargeSource {
+  INTENT
+  PRICING
+}
+
+type Tag implements Node {
+  createdAt: DateTime!
+  id: ID!
+  updatedAt: DateTime!
+  value: String!
+}
+
+type TagList implements PaginatedList {
+  items: [Tag!]!
+  totalItems: Int!
+}
+
+type TaxCategory implements Node {
+  createdAt: DateTime!
+  customFields: JSON
+  id: ID!
+  isDefault: Boolean!
+  name: String!
+  updatedAt: DateTime!
+}
+
+type TaxLine {
+  """
+  The tax of the whole item (OrderLine, ShippingLine, Surcharge or Charge) for this TaxLine. The
+  amounts of an item's tax lines add up to its price with tax minus its price without tax.
+  `taxRate` is the nominal rate, for display.
+  """
+  amount: Money!
+
+  """
+  The tax code of an ERP or tax engine, if it sets one. The tax summary groups by it.
+  """
+  code: String
+  description: String!
+  taxRate: Float!
+}
+
+type TaxRate implements Node {
+  category: TaxCategory!
+  createdAt: DateTime!
+  customFields: JSON
+  customerGroup: CustomerGroup
+  enabled: Boolean!
+  id: ID!
+  name: String!
+  region: Region
+  updatedAt: DateTime!
+  value: Float!
+  zone: Zone
+}
+
+type TaxRateList implements PaginatedList {
+  items: [TaxRate!]!
+  totalItems: Int!
+}
+
+type TextCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
+  description: [LocalizedString!]
+  internal: Boolean
+  label: [LocalizedString!]
+  list: Boolean!
+  name: String!
+  nullable: Boolean
+  readonly: Boolean
+  requiresPermission: [Permission!]
+  scope: CustomFieldScope!
+  secret: Boolean
+  type: String!
+  ui: JSON
+}
+
+type TextStructFieldConfig implements StructField {
+  description: [LocalizedString!]
+  label: [LocalizedString!]
+  list: Boolean!
+  name: String!
+  type: String!
+  ui: JSON
+}
+
+union TransitionOrderToStateResult = Order | OrderLinesNotPurchasableError | OrderStateTransitionError
+
+"""
+A line of an Order which can't be bought, with the reason. See `OrderLinesNotPurchasableError`.
+Since 4.0.0
+"""
+type UnpurchasableOrderLine {
+  orderLineId: ID!
+  productVariantId: ID!
+  reason: NotPurchasableReason!
+}
+
+"""
+Input used to update an Address.
+
+The countryCode must correspond to a `code` property of a Country that has been defined in the
+Vendure server. The `code` property is typically a 2-character ISO code such as "GB", "US", "DE" etc.
+If an invalid code is passed, the mutation will fail.
+"""
+input UpdateAddressInput {
+  city: String
+  company: String
+  countryCode: String
+  customFields: JSON
+  defaultBillingAddress: Boolean
+  defaultShippingAddress: Boolean
+  fullName: String
+  id: ID!
+  phoneNumber: String
+  postalCode: String
+  province: String
+  streetLine1: String
+  streetLine2: String
+}
+
+union UpdateCustomerEmailAddressResult = IdentifierChangeTokenExpiredError | IdentifierChangeTokenInvalidError | NativeAuthStrategyError | Success
+
+input UpdateCustomerInput {
+  customFields: JSON
+  firstName: String
+  lastName: String
+  phoneNumber: String
+  title: String
+}
+
+union UpdateCustomerPasswordResult = InvalidCredentialsError | NativeAuthStrategyError | PasswordValidationError | Success
+
+"""
+Returned when multiple items are added to an Order.
+The errorResults array contains the errors that occurred for each item, if any.
+"""
+type UpdateMultipleOrderItemsResult {
+  errorResults: [UpdateOrderItemErrorResult!]!
+  order: Order!
+}
+
+input UpdateOrderInput {
+  customFields: JSON
+}
+
+"""
+Union type of all possible errors that can occur when adding or removing items from an Order.
+"""
+union UpdateOrderItemErrorResult = InsufficientStockError | NegativeQuantityError | OrderInterceptorError | OrderLimitError | OrderLineChangeNotAllowedError | OrderModificationError | VariantNotPurchasableError
+
+union UpdateOrderItemsResult = InsufficientStockError | NegativeQuantityError | Order | OrderInterceptorError | OrderLimitError | OrderLineChangeNotAllowedError | OrderModificationError | VariantNotPurchasableError
+
+scalar Upload
+
+type User implements Node {
+  authenticationMethods: [AuthenticationMethod!]!
+  createdAt: DateTime!
+  customFields: JSON
+
+  """
+  A disabled User cannot log in. ApiKeys it created are not affected.
+  
+  Since 4.0.0
+  """
+  enabled: Boolean!
+  id: ID!
+  identifier: String!
+  lastLogin: DateTime
+  roles: [Role!]!
+  updatedAt: DateTime!
+  verified: Boolean!
+}
+
+"""
+Returned when a ProductVariant cannot be bought, for example because it has no price. The `reason`
+says why. A line already in the Order keeps its price; the error is returned for a new line, or when
+the Order's currency changes. Since 4.0.0
+"""
+type VariantNotPurchasableError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+  productVariantId: ID!
+  reason: NotPurchasableReason!
+}
+
+"""
+Returned if the verification token (used to verify a Customer's email address) is valid, but has
+expired according to the `verificationTokenDuration` setting in the AuthOptions.
+"""
+type VerificationTokenExpiredError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+"""
+Returned if the verification token (used to verify a Customer's email address) is either
+invalid or does not match any expected tokens.
+"""
+type VerificationTokenInvalidError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+union VerifyCustomerAccountResult = CurrentUser | MissingPasswordError | NativeAuthStrategyError | PasswordAlreadySetError | PasswordValidationError | VerificationTokenExpiredError | VerificationTokenInvalidError
+
+type Zone implements Node {
+  createdAt: DateTime!
+  customFields: JSON
+  id: ID!
+  members: [Region!]!
+  name: String!
+  updatedAt: DateTime!
+}

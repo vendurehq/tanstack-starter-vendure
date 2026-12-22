@@ -21,7 +21,7 @@ export default function DeliveryStep({ onComplete }: DeliveryStepProps) {
   const { shippingMethods, order } = useCheckout();
   const [selectedMethodId, setSelectedMethodId] = useState<string | null>(() => {
     if (order.shippingLines && order.shippingLines.length > 0) {
-      return order.shippingLines[0].shippingMethod.id;
+      return order.shippingLines[0].shippingMethod?.id ?? null;
     }
     return shippingMethods.length === 1 ? shippingMethods[0].id : null;
   });

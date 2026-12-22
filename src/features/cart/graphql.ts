@@ -43,22 +43,6 @@ export const GetActiveOrderQuery = graphql(`
     }
 `);
 
-export const SetCurrencyCodeForOrderMutation = graphql(`
-    mutation SetCurrencyCodeForOrder($currencyCode: CurrencyCode!) {
-        setCurrencyCodeForOrder(currencyCode: $currencyCode) {
-            __typename
-            ... on Order {
-                id
-                currencyCode
-            }
-            ... on ErrorResult {
-                errorCode
-                message
-            }
-        }
-    }
-`);
-
 export const AddToCartMutation = graphql(`
     mutation AddToCart($variantId: ID!, $quantity: Int!) {
         addItemToOrder(productVariantId: $variantId, quantity: $quantity) {
@@ -143,13 +127,20 @@ export const ApplyPromotionCodeMutation = graphql(`
 export const RemovePromotionCodeMutation = graphql(`
     mutation RemovePromotionCode($couponCode: String!) {
         removeCouponCode(couponCode: $couponCode) {
-            id
-            code
-            totalWithTax
-            couponCodes
-            discounts {
-                description
-                amountWithTax
+            __typename
+            ... on Order {
+                id
+                code
+                totalWithTax
+                couponCodes
+                discounts {
+                    description
+                    amountWithTax
+                }
+            }
+            ... on ErrorResult {
+                errorCode
+                message
             }
         }
     }

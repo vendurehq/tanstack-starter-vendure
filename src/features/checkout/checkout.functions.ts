@@ -10,7 +10,7 @@ import {
 	GetEligiblePaymentMethodsQuery,
 	GetEligibleShippingMethodsQuery,
 } from "@/features/checkout/graphql";
-import { storefrontContextMiddleware } from "@/features/currency/storefront-context.middleware";
+import { storefrontContextMiddleware } from "@/platform/middleware/storefront-context";
 import { noStoreMiddleware } from "@/platform/middleware";
 import { queryOnServer } from "@/platform/vendure/api.server";
 
@@ -22,7 +22,7 @@ import { queryOnServer } from "@/platform/vendure/api.server";
 export const getCheckoutRouteData = createServerFn({ method: "GET" })
 	.middleware([noStoreMiddleware, storefrontContextMiddleware])
 	.handler(async ({ context }) => {
-		const { locale, currencyCode } = context;
+		const { locale } = context;
 		const [
 			customerResult,
 			orderResult,
@@ -35,19 +35,19 @@ export const getCheckoutRouteData = createServerFn({ method: "GET" })
 			queryOnServer(
 				GetActiveOrderForCheckoutQuery,
 				{},
-				{ useAuthToken: true, currencyCode },
+				{ useAuthToken: true },
 			),
 			queryOnServer(GetCustomerAddressesQuery, {}, { useAuthToken: true }),
 			getAvailableCountriesCached(locale),
 			queryOnServer(
 				GetEligibleShippingMethodsQuery,
 				{},
-				{ useAuthToken: true, currencyCode },
+				{ useAuthToken: true },
 			),
 			queryOnServer(
 				GetEligiblePaymentMethodsQuery,
 				{},
-				{ useAuthToken: true, currencyCode },
+				{ useAuthToken: true },
 			),
 		]);
 		const isGuest = !customerResult.data.activeCustomer;

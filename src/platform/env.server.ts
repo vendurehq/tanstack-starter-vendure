@@ -5,10 +5,12 @@ const envSchema = z.object({
 		.string()
 		.min(1, "VENDURE_SHOP_API_URL is required")
 		.url(),
-	VENDURE_CHANNEL_TOKEN: z.string().default("__default_channel__"),
+	VENDURE_SALES_CHANNEL_TOKEN: z.string().optional(),
 	VENDURE_AUTH_TOKEN_COOKIE: z.string().default("vendure-auth-token"),
 	VENDURE_AUTH_TOKEN_HEADER: z.string().default("vendure-auth-token"),
-	VENDURE_CHANNEL_TOKEN_HEADER: z.string().default("vendure-token"),
+	VENDURE_SALES_CHANNEL_TOKEN_HEADER: z
+		.string()
+		.default("vendure-sales-channel-token"),
 	NODE_ENV: z
 		.enum(["development", "production", "test"])
 		.default("development"),

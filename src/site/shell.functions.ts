@@ -5,40 +5,30 @@ import {
 } from "@/features/account/graphql";
 import { GetActiveOrderQuery } from "@/features/cart/graphql";
 import { GetTopCollectionsQuery } from "@/features/collections/graphql";
-import { getCurrencyCookie } from "@/features/currency/currency.server";
 import { getLocale } from "@/paraglide/runtime";
 import { cachedPublicData } from "@/platform/cache/public-cache";
 import { noStoreMiddleware } from "@/platform/middleware";
 import { queryOnServer } from "@/platform/vendure/api.server";
-import { getActiveChannel } from "@/platform/vendure/channel";
 import { readFragment } from "@/platform/vendure/graphql";
 
-/** Public shell with internally cached catalog/channel data and request currency. */
+/** Public shell with internally cached catalog data. */
 export const getPublicShellData = createServerFn({ method: "GET" }).handler(
 	async () => {
 		const locale = getLocale();
-		const currencyCookie = getCurrencyCookie();
-		const [channel, collections] = await Promise.all([
-			getActiveChannel(),
-			cachedPublicData({
-				key: `collections:top:${locale}`,
-				tags: [`collections-${locale}`],
-				ttlMs: 5 * 60 * 1000,
-				load: async () =>
-					(
-						await queryOnServer(
-							GetTopCollectionsQuery,
-							{},
-							{ languageCode: locale },
-						)
-					).data.collections.items,
-			}),
-		]);
-		return {
-			collections,
-			availableCurrencyCodes: channel.availableCurrencyCodes,
-			activeCurrencyCode: currencyCookie ?? channel.defaultCurrencyCode,
-		};
+		const collections = await cachedPublicData({
+			key: `collections:top:${locale}`,
+			tags: [`collections-${locale}`],
+			ttlMs: 5 * 60 * 1000,
+			load: async () =>
+				(
+					await queryOnServer(
+						GetTopCollectionsQuery,
+						{},
+						{ languageCode: locale },
+					)
+				).data.collections.items,
+		});
+		return { collections };
 	},
 );
 

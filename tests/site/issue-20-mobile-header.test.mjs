@@ -17,7 +17,6 @@ const navigationRoot = path.join(root, 'src', 'site', 'navigation');
 /** Controls that must not consume header width below the md breakpoint. */
 const DRAWER_ONLY_CONTROLS = [
     'LanguagePicker',
-    'CurrencyPicker',
     'ThemeSwitcher',
     'NavbarUser',
 ];
@@ -74,7 +73,7 @@ function classNameChain(node) {
 
 const isHiddenByDefault = (className) => /(^|\s)hidden(\s|$)/.test(className);
 
-test('the mobile header hides language, currency, theme and account controls', async () => {
+test('the mobile header hides language, theme and account controls', async () => {
     const navbar = await parse(path.join(navigationRoot, 'navbar.tsx'));
     for (const control of DRAWER_ONLY_CONTROLS) {
         const [element] = findElements(navbar, control);
@@ -124,12 +123,12 @@ test('header controls keep a 44px touch target on mobile and the desktop size ab
     assert.match(triggerButton, /\bmd:hidden\b/, 'The menu trigger must stay hidden on desktop.');
 });
 
-test('the mobile drawer owns language, currency, theme and the authentication action', async () => {
+test('the mobile drawer owns language, theme and the authentication action', async () => {
     const mobileNav = await parse(path.join(navigationRoot, 'navbar', 'mobile-nav.tsx'));
     assert.equal(
         findElements(mobileNav, 'MobilePreferences').length,
         1,
-        'The drawer must render the language, currency and theme controls.',
+        'The drawer must render the language and theme controls.',
     );
     assert.equal(
         findElements(mobileNav, 'LoginButton').length,
@@ -157,26 +156,11 @@ test('drawer preference options are 44px native radios with unambiguous labels',
 
     const radios = findElements(preferences, 'input');
     assert.ok(radios.length > 0, 'Preference rows must wrap a native radio input.');
-
-    const source = await readFile(path.join(navigationRoot, 'navbar', 'mobile-preferences.tsx'), 'utf8');
-    assert.ok(
-        source.includes('code={code}'),
-        'Currency options must show the ISO currency code, not a bare symbol.',
-    );
-    assert.ok(
-        source.includes('Intl.DisplayNames'),
-        'Currency options must pair the ISO code with a readable currency name.',
-    );
-    assert.ok(
-        source.includes('availableCurrencyCodes.length > 1'),
-        'A single-currency channel must not show a currency chooser.',
-    );
 });
 
 test('drawer preference labels are translated in every locale', async () => {
     const required = [
         'Navigation_language',
-        'Navigation_currency',
         'Navigation_theme',
         'Navigation_themeLight',
         'Navigation_themeDark',

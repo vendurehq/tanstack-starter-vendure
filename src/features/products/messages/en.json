@@ -1,6 +1,7 @@
 {
   "Product_inStock": "In Stock",
   "Product_outOfStock": "Out of Stock",
+  "Product_unavailable": "Unavailable",
   "Product_addToCart": "Add to Cart",
   "Product_addedToCart": "Added to Cart",
   "Product_adding": "Adding...",
