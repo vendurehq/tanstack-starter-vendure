@@ -35,8 +35,8 @@ export function Navbar({
 	return (
 		<header className="fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-md bg-background/80">
 			<div className="container mx-auto px-4">
-				<div className="flex items-center justify-between h-16">
-					<div className="flex items-center gap-3 md:gap-8">
+				<div className="flex items-center justify-between gap-4 h-16">
+					<div className="flex min-w-0 flex-1 items-center gap-3 md:gap-4 2xl:gap-8">
 						<Suspense>
 							<MobileNav
 								collections={collections}
@@ -53,13 +53,13 @@ export function Navbar({
 								className="h-6 w-auto dark:invert"
 							/>
 						</NavigationLink>
-						<nav className="hidden md:flex items-center gap-6">
+						<nav className="hidden md:flex min-w-0 items-center">
 							<Suspense>
 								<NavbarCollections collections={collections} />
 							</Suspense>
 						</nav>
 					</div>
-					<div className="flex items-center gap-4">
+					<div className="flex shrink-0 items-center gap-2">
 						<div className="hidden lg:flex">
 							<Suspense fallback={<SearchInputSkeleton />}>
 								<SearchInput />
@@ -67,7 +67,7 @@ export function Navbar({
 						</div>
 						{/* Below md these controls live in the mobile drawer — a 320px
 							viewport cannot fit them next to the menu, logo and cart. */}
-						<div className="hidden md:flex items-center gap-4">
+						<div className="hidden md:flex items-center gap-2">
 							{marketChoice && <MarketPicker choice={marketChoice} />}
 							<Suspense>
 								<LanguagePicker />

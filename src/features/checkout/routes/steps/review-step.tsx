@@ -6,6 +6,7 @@ import { placeOrder as placeOrderAction } from '../actions';
 import { Price } from '@/features/pricing/price';
 import {useTranslations} from '@/platform/i18n/paraglide';
 import {useServerFn} from '@tanstack/react-start';
+import {useRouter} from '@tanstack/react-router';
 
 interface ReviewStepProps {
   onEditStep: (step: 'contact' | 'shipping' | 'delivery' | 'payment') => void;
@@ -16,6 +17,7 @@ export default function ReviewStep({ onEditStep }: ReviewStepProps) {
   const { order, paymentMethods, selectedPaymentMethodCode, isGuest } = useCheckout();
   const [loading, setLoading] = useState(false);
   const submitOrder = useServerFn(placeOrderAction);
+  const router = useRouter();
 
   const selectedPaymentMethod = paymentMethods.find(
     (method) => method.code === selectedPaymentMethodCode
@@ -26,7 +28,13 @@ export default function ReviewStep({ onEditStep }: ReviewStepProps) {
 
     setLoading(true);
     try {
-      await submitOrder({data: {paymentMethodCode: selectedPaymentMethodCode}});
+      const result = await submitOrder({data: {paymentMethodCode: selectedPaymentMethodCode}});
+      // Nothing comes back if the order cannot be paid and the server redirected to the cart.
+      if (!result?.code) return;
+      await router.navigate({to: '/order-confirmation/$code', params: {code: result.code}});
+      // The header still has the count of the placed cart. Reload it only after leaving the
+      // checkout, whose loader redirects to the cart when there is no active order.
+      await router.invalidate();
     } catch (error) {
       console.error('Error placing order:', error);
       setLoading(false);
