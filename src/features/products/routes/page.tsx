@@ -19,8 +19,7 @@ import type {
 	getProductPageData,
 	getRelatedProducts,
 } from "@/features/products/catalog.functions";
-import { ProductImageCarousel } from "@/features/products/components/product-image-carousel";
-import { ProductInfo } from "@/features/products/components/product-info";
+import { ProductDetail } from "@/features/products/components/product-detail";
 import { RelatedProducts } from "@/features/products/components/related-products";
 import { useTranslations } from "@/platform/i18n/paraglide";
 import { Link } from "@/platform/tanstack/navigation";
@@ -74,20 +73,10 @@ export default function ProductDetailPage({
 					</BreadcrumbList>
 				</Breadcrumb>
 
-				<div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-					{/* Left Column: Image Carousel */}
-					<div className="lg:sticky lg:top-20 lg:self-start">
-						<ProductImageCarousel images={product.assets} />
-					</div>
-
-					{/* Right Column: Product Info */}
-					<div>
-						<ProductInfo
-							product={productForDisplay}
-							searchParams={searchParams}
-						/>
-					</div>
-				</div>
+				<ProductDetail
+					product={productForDisplay}
+					searchParams={searchParams}
+				/>
 			</div>
 
 			{/* Shipping & Trust Badges */}

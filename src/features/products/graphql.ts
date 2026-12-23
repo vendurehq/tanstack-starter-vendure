@@ -47,6 +47,14 @@ export const GetProductDetailQuery = graphql(`
                     isPurchasable
                     reason
                 }
+                featuredAsset {
+                    id
+                    preview
+                }
+                assets {
+                    id
+                    preview
+                }
                 options {
                     id
                     code

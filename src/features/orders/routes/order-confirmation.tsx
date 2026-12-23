@@ -7,6 +7,7 @@ import {Separator} from '@/components/ui/separator';
 import {Price} from '@/features/pricing/price';
 import {useTranslations} from '@/platform/i18n/paraglide';
 import type {getOrderConfirmation} from '@/features/orders/order.functions';
+import {getVariantImage} from '@/features/products/product-images';
 
 export function OrderConfirmation({order}: {order: Awaited<ReturnType<typeof getOrderConfirmation>>}) {
     const t = useTranslations('OrderConfirmation');
@@ -35,35 +36,38 @@ export function OrderConfirmation({order}: {order: Awaited<ReturnType<typeof get
                         <CardTitle>{t('orderSummary')}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        {order.lines.map((line) => (
-                            <div key={line.id} className="flex gap-4 items-center">
-                                {line.productVariant.product.featuredAsset && (
-                                    <div className="flex-shrink-0">
-                                        <Image
-                                            src={line.productVariant.product.featuredAsset.preview}
-                                            alt={line.productVariant.name}
-                                            width={80}
-                                            height={80}
-                                            className="rounded-lg object-cover h-20 w-20 object-center"
-                                        />
-                                    </div>
-                                )}
-                                <div className="flex-1 min-w-0">
-                                    <p className="font-medium">{line.productVariant.product.name}</p>
-                                    {line.productVariant.name !== line.productVariant.product.name && (
-                                        <p className="text-sm text-muted-foreground">
-                                            {line.productVariant.name}
-                                        </p>
+                        {order.lines.map((line) => {
+                            const image = getVariantImage(line.productVariant);
+                            return (
+                                <div key={line.id} className="flex gap-4 items-center">
+                                    {image && (
+                                        <div className="flex-shrink-0">
+                                            <Image
+                                                src={image.preview}
+                                                alt={line.productVariant.name}
+                                                width={80}
+                                                height={80}
+                                                className="rounded-lg object-cover h-20 w-20 object-center"
+                                            />
+                                        </div>
                                     )}
-                                    <p className="text-xs text-muted-foreground mt-0.5">{t('qty', {quantity: line.quantity})}</p>
+                                    <div className="flex-1 min-w-0">
+                                        <p className="font-medium">{line.productVariant.product.name}</p>
+                                        {line.productVariant.name !== line.productVariant.product.name && (
+                                            <p className="text-sm text-muted-foreground">
+                                                {line.productVariant.name}
+                                            </p>
+                                        )}
+                                        <p className="text-xs text-muted-foreground mt-0.5">{t('qty', {quantity: line.quantity})}</p>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="font-semibold">
+                                            <Price value={line.linePriceWithTax} currencyCode={order.currencyCode}/>
+                                        </p>
+                                    </div>
                                 </div>
-                                <div className="text-right">
-                                    <p className="font-semibold">
-                                        <Price value={line.linePriceWithTax} currencyCode={order.currencyCode}/>
-                                    </p>
-                                </div>
-                            </div>
-                        ))}
+                            );
+                        })}
 
                         <Separator/>
 
