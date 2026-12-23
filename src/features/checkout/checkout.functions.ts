@@ -4,7 +4,10 @@ import {
 	GetActiveCustomerQuery,
 	GetCustomerAddressesQuery,
 } from "@/features/account/graphql";
-import { getMarketCountriesCached } from "@/features/checkout/countries";
+import {
+	filterMarketCountries,
+	getAvailableCountriesCached,
+} from "@/features/checkout/countries";
 import {
 	GetActiveOrderForCheckoutQuery,
 	GetEligiblePaymentMethodsQuery,
@@ -13,7 +16,6 @@ import {
 import { noStoreMiddleware } from "@/platform/middleware";
 import { storefrontContextMiddleware } from "@/platform/middleware/storefront-context";
 import { queryOnServer } from "@/platform/vendure/api.server";
-import { getMarketCode } from "@/platform/vendure/market.server";
 
 /**
  * Loads the personalized checkout snapshot in one server-function request.
@@ -35,9 +37,7 @@ export const getCheckoutRouteData = createServerFn({ method: "GET" })
 			queryOnServer(GetActiveCustomerQuery, {}, { useAuthToken: true }),
 			queryOnServer(GetActiveOrderForCheckoutQuery, {}, { useAuthToken: true }),
 			queryOnServer(GetCustomerAddressesQuery, {}, { useAuthToken: true }),
-			getMarketCode().then((marketCode) =>
-				getMarketCountriesCached(locale, marketCode),
-			),
+			getAvailableCountriesCached(locale),
 			queryOnServer(
 				GetEligibleShippingMethodsQuery,
 				{},
@@ -64,7 +64,7 @@ export const getCheckoutRouteData = createServerFn({ method: "GET" })
 		return {
 			activeOrder,
 			addresses: addressesResult.data.activeCustomer?.addresses ?? [],
-			countries,
+			countries: filterMarketCountries(countries, activeOrder.market),
 			shippingMethods: shippingMethodsResult.data.eligibleShippingMethods ?? [],
 			paymentMethods:
 				paymentMethodsResult.data.eligiblePaymentMethods?.filter(

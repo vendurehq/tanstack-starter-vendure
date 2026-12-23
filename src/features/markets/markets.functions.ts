@@ -3,8 +3,17 @@ import { z } from "zod";
 import { m } from "@/paraglide/messages.js";
 import { invalidatePublicTag } from "@/platform/cache/public-cache";
 import { noStoreMiddleware } from "@/platform/middleware";
-import { fetchMarkets, setMarketCode } from "@/platform/vendure/market.server";
+import {
+	fetchMarkets,
+	getMarketCode,
+	getMarkets,
+	setMarketCode,
+} from "@/platform/vendure/market.server";
 import { type MoveCartResult, moveCart } from "./move-cart";
+
+export interface SwitchMarketResult extends MoveCartResult {
+	marketChanged: boolean;
+}
 
 /**
  * Changes the Market of the customer, and moves the cart to it. The Market stays
@@ -18,21 +27,31 @@ export const switchMarket = createServerFn({ method: "POST" })
 			removeUnavailable: z.boolean().optional(),
 		}),
 	)
-	.handler(async ({ data }): Promise<MoveCartResult> => {
+	.handler(async ({ data }): Promise<SwitchMarketResult> => {
 		const { marketCode, removeUnavailable } = data;
 		try {
-			// The list of the page may be out of date
 			const markets = await fetchMarkets();
-			if (!markets.some((market) => market.code === marketCode)) {
+			// The next page must not read an old list, which may not have the chosen Market
+			if (JSON.stringify(markets) !== JSON.stringify(await getMarkets()))
 				invalidatePublicTag("markets");
-				return { status: "refused", message: m.Markets_notAvailable() };
+			if (!markets.some((market) => market.code === marketCode)) {
+				return {
+					status: "refused",
+					notices: [],
+					message: m.Markets_notAvailable(),
+					marketChanged: false,
+				};
 			}
 
 			const result = await moveCart(marketCode, { removeUnavailable });
-			if (result.status === "moved") setMarketCode(marketCode);
-			return result;
+			const canChange =
+				result.status === "moved" || result.status === "unchanged";
+			const marketChanged =
+				canChange && marketCode !== (await getMarketCode());
+			if (marketChanged) setMarketCode(marketCode);
+			return { ...result, marketChanged };
 		} catch (error) {
 			console.error("Could not change the Market", error);
-			return { status: "refused", message: m.Markets_failed() };
+			return { status: "refused", notices: [], marketChanged: false };
 		}
 	});

@@ -21,7 +21,7 @@ export default function Home({
 	return (
 		<div className="min-h-screen">
 			<HeroSection />
-			<FeaturedProducts products={products} />
+			{products.length > 0 && <FeaturedProducts products={products} />}
 
 			<section className="py-16 md:py-24 bg-muted/30">
 				<div className="container mx-auto px-4">

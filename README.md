@@ -89,12 +89,13 @@ The environment template also documents optional SalesChannel, metadata, authent
 
 ## Markets
 
-A customer can choose between the Markets of your server. The picker appears when the SalesChannel of the storefront has at least two **allowed Markets**: set them on the SalesChannel in the Vendure Dashboard, even if it allows every Market. Without them the Shop API does not list the Markets, and the storefront uses the default one.
+A customer can choose between the Markets of your server. The picker appears when there are at least two. It lists the allowed Markets of the SalesChannel, or every Market if the SalesChannel allows all.
+
+A cart belongs to one Market. When the customer chooses another Market or signs in, the storefront moves the cart to the Market of the customer and says what changed. A cart that cannot move keeps its Market, prices and countries: the cart and the checkout say so, and offer to move it.
 
 The Shop API gives a Market no name. The storefront uses the name of its country, or its code if it has several countries. To use your own names, change `src/features/markets/market-name.ts`.
 
-After you change the Markets, send the cache tag `markets` to `/api/revalidate`, or the storefront may use the old list for up to 5 minutes. Send `countries` after you change the countries of a Market.
-
+After you change the Markets, send the cache tag `markets` to `/api/revalidate`, or the storefront may use the old list for up to 5 minutes.
 With several Markets, pages and `GET` server functions depend on the `vendure-market` cookie. If a CDN caches them, add the cookie to its cache key.
 
 ## Architecture

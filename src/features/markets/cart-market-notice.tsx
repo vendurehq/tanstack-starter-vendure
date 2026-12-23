@@ -8,18 +8,18 @@ import { useSwitchMarket } from "./use-switch-market";
 const rootRoute = getRouteApi("__root__");
 
 /**
- * Tells the customer that the cart is in another Market than the storefront, for
- * example a cart of an earlier visit with items which this Market does not sell.
- * The Shop API does not say which Market a cart is in, only its currency.
+ * Tells the customer that the cart is in another Market than the storefront, and
+ * offers to move it. This happens with a cart of an earlier visit which has items
+ * that this Market does not sell. The customer can still check out.
  */
 export function CartMarketNotice({
-	cartCurrencyCode,
+	cartMarketCode,
 }: {
-	cartCurrencyCode: string;
+	cartMarketCode: string | undefined;
 }) {
 	const { marketChoice } = rootRoute.useLoaderData();
 	const market = marketChoice?.current;
-	if (!market || market.currencyCode === cartCurrencyCode) return null;
+	if (!market || !cartMarketCode || market.code === cartMarketCode) return null;
 
 	return <MoveCartNotice market={market} />;
 }

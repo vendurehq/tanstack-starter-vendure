@@ -2,22 +2,29 @@ import type { TadaDocumentNode } from "gql.tada";
 import { TransitionOrderToStateMutation } from "@/features/checkout/graphql";
 import { getLocale } from "@/paraglide/runtime";
 import { queryOnServer } from "@/platform/vendure/api.server";
-import {
-	getAuthToken,
-	setAuthToken,
-} from "@/platform/vendure/auth-token.server";
+import { getAuthToken, setAuthToken } from "@/platform/vendure/auth-token.server";
+import type { CartNotice } from "./cart-notice";
 import {
 	GetCartToMoveQuery,
 	SetOrderMarketMutation,
 	UnsetOrderShippingAddressMutation,
 } from "./graphql";
 
-export type MoveCartResult =
-	| { status: "moved"; hasItems: boolean; addressRemoved: boolean }
-	/** Nothing changed. The Market does not sell these items of the cart. */
-	| { status: "unavailable"; items: string[] }
-	/** Nothing changed, for the reason in the message of the server. */
-	| { status: "refused"; message: string };
+export interface MoveCartResult {
+	/**
+	 * - `unchanged`: there is no cart, or it is in that Market already.
+	 * - `moved`: the cart has the prices of that Market.
+	 * - `unavailable`: the cart stays in its Market, because the new one does not
+	 *   sell the `unavailableItems`.
+	 * - `refused`: the cart stays in its Market, for the reason in `message` if the
+	 *   server gave one.
+	 */
+	status: "unchanged" | "moved" | "unavailable" | "refused";
+	/** What happened to the cart. It can also have changed if it stays in its Market. */
+	notices: CartNotice[];
+	unavailableItems?: string[];
+	message?: string;
+}
 
 /**
  * Moves the cart to a Market, with the prices of that Market.
@@ -36,12 +43,7 @@ export async function moveCart(
 		token = getAuthToken(),
 	}: { removeUnavailable?: boolean; token?: string } = {},
 ): Promise<MoveCartResult> {
-	const noCart: MoveCartResult = {
-		status: "moved",
-		hasItems: false,
-		addressRemoved: false,
-	};
-	if (!token) return noCart;
+	if (!token) return { status: "unchanged", notices: [] };
 
 	let currentToken = token;
 	const send = async <TResult, TVariables>(
@@ -61,42 +63,73 @@ export async function moveCart(
 	};
 
 	const cart = (await send(GetCartToMoveQuery, {})).activeOrder;
-	if (!cart) return noCart;
+	if (!cart || cart.market?.code === marketCode)
+		return { status: "unchanged", notices: [] };
 
-	// The price of a cart is fixed while it waits for the payment
-	if (cart.state === "ArrangingPayment") {
-		await send(TransitionOrderToStateMutation, { state: "AddingItems" });
-	}
-
+	const changes: CartNotice[] = [];
 	const move = async () => {
 		const variables = { marketCode, removeUnpurchasable: removeUnavailable };
 		return (await send(SetOrderMarketMutation, variables)).setOrderMarket;
 	};
-	let result = await move();
-	let addressRemoved = false;
-	if (result.__typename === "ShippingCountryNotInMarketError") {
-		await send(UnsetOrderShippingAddressMutation, {});
-		addressRemoved = true;
-		result = await move();
-	}
+	try {
+		// The price of a cart is fixed while it waits for the payment
+		if (cart.state === "ArrangingPayment") {
+			const { transitionOrderToState: transition } = await send(
+				TransitionOrderToStateMutation,
+				{ state: "AddingItems" },
+			);
+			if (transition && transition.__typename !== "Order") {
+				return {
+					status: "refused",
+					notices: changes,
+					message: transition.message,
+				};
+			}
+			changes.push("reopened");
+		}
 
-	if (result.__typename === "Order") {
+		let result = await move();
+		if (result.__typename === "ShippingCountryNotInMarketError") {
+			const { unsetOrderShippingAddress } = await send(
+				UnsetOrderShippingAddressMutation,
+				{},
+			);
+			if (unsetOrderShippingAddress.__typename === "Order")
+				changes.push("addressRemoved");
+			result = await move();
+		}
+
+		if (result.__typename === "Order") {
+			const notices = changes.filter((change) => change !== "reopened");
+			return {
+				status: "moved",
+				notices:
+					result.totalQuantity > 0 ? ["cartMoved", ...notices] : notices,
+			};
+		}
+		if (result.__typename === "OrderLinesNotPurchasableError") {
+			const unavailableIds = new Set(
+				result.lines.map((line) => line.orderLineId),
+			);
+			return {
+				status: "unavailable",
+				notices: changes,
+				unavailableItems: cart.lines
+					.filter((line) => unavailableIds.has(line.id))
+					.map((line) => line.productVariant.name),
+			};
+		}
 		return {
-			status: "moved",
-			hasItems: result.totalQuantity > 0,
-			addressRemoved,
+			status: "refused",
+			notices: changes,
+			message:
+				result.__typename === "OrderInterceptorError"
+					? result.interceptorError
+					: result.message,
 		};
+	} catch (error) {
+		// The caller must know what has changed until then
+		console.error("Could not move the cart", error);
+		return { status: "refused", notices: changes };
 	}
-	if (result.__typename === "OrderLinesNotPurchasableError") {
-		const unavailableIds = new Set(
-			result.lines.map((line) => line.orderLineId),
-		);
-		return {
-			status: "unavailable",
-			items: cart.lines
-				.filter((line) => unavailableIds.has(line.id))
-				.map((line) => line.productVariant.name),
-		};
-	}
-	return { status: "refused", message: result.message };
 }

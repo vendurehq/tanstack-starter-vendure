@@ -22,13 +22,11 @@ export const GetMarketsQuery = graphql(`
             market {
                 code
             }
-            salesChannel {
-                allowedMarkets {
+            availableMarkets {
+                code
+                currencyCode
+                countries {
                     code
-                    currencyCode
-                    countries {
-                        code
-                    }
                 }
             }
         }
@@ -41,8 +39,8 @@ export async function fetchMarkets(): Promise<Market[]> {
 		ResultOf<typeof GetMarketsQuery>
 	>({ query: print(GetMarketsQuery), variables: {} });
 	// A request which names no Market is in the default one
-	const { market: defaultMarket, salesChannel } = data.activeScope;
-	return salesChannel.allowedMarkets.map(
+	const { market: defaultMarket, availableMarkets } = data.activeScope;
+	return availableMarkets.map(
 		({ code, currencyCode, countries }) => ({
 			code,
 			currencyCode,
@@ -52,11 +50,7 @@ export async function fetchMarkets(): Promise<Market[]> {
 	);
 }
 
-/**
- * The Markets the customer can choose from: those which the SalesChannel allows.
- * The list is empty if the SalesChannel is not limited to certain Markets, because
- * the Shop API then does not say which there are.
- */
+/** The Markets the customer can choose from: the allowed Markets of the SalesChannel, or all if it has none. */
 export async function getMarkets(): Promise<Market[]> {
 	return cachedPublicData({
 		key: "markets",

@@ -13,7 +13,7 @@ const orderLine = {
 };
 
 const order = {
-    id: 'order-1', code: 'FIXTURE', state: 'AddingItems', totalQuantity: 1, currencyCode: 'EUR',
+    id: 'order-1', code: 'FIXTURE', state: 'AddingItems', totalQuantity: 1, currencyCode: 'EUR', market: {code: 'default', countries: []},
     subTotal: 1234, subTotalWithTax: 1234, shipping: 0, shippingWithTax: 0,
     total: 1234, totalWithTax: 1234, couponCodes: ['FIXTURE10'], discounts: [],
 };
@@ -33,7 +33,7 @@ const checkoutOrder = {
 };
 
 const responses = {
-    GetMarkets: {activeScope: {market: {code: 'default'}, salesChannel: {allowedMarkets: []}}},
+    GetMarkets: {activeScope: {market: {code: 'default'}, availableMarkets: [{code: 'default', currencyCode: 'EUR', countries: []}]}},
     GetActiveCustomer: {activeCustomer: null},
     GetTopCollections: {collections: {items: []}},
     SearchProducts: {search: {
@@ -53,10 +53,6 @@ const responses = {
         errorCode: 'ORDER_MODIFICATION_ERROR', message: 'Order cannot be modified',
     }},
     GetCustomerAddresses: {activeCustomer: null},
-    GetMarketCountries: {
-        activeScope: {market: {countries: []}},
-        availableCountries: [{id: 'country-1', code: 'AT', name: 'Austria'}],
-    },
     GetAvailableCountries: {availableCountries: [{id: 'country-1', code: 'AT', name: 'Austria'}]},
     GetEligibleShippingMethods: {eligibleShippingMethods: [shippingMethod]},
     GetEligiblePaymentMethods: {eligiblePaymentMethods: [{

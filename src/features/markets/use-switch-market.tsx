@@ -14,8 +14,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useTranslations } from "@/platform/i18n/paraglide";
 import { usePathname, useRouter } from "@/platform/tanstack/navigation";
+import { getCartNoticeText } from "./cart-notice";
 import type { MarketOption } from "./market-choice";
-import { switchMarket } from "./markets.functions";
+import { type SwitchMarketResult, switchMarket } from "./markets.functions";
 
 /** Switches the Market and tells the customer what happens to the cart. Render `dialog` next to the control. */
 export function useSwitchMarket() {
@@ -27,35 +28,52 @@ export function useSwitchMarket() {
 	const [isPending, startTransition] = useTransition();
 	const [market, setMarket] = useState<MarketOption>();
 	const [unavailableItems, setUnavailableItems] = useState<string[]>([]);
+	const [dialogNotice, setDialogNotice] = useState("");
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 
 	const switchTo = (target: MarketOption, removeUnavailable = false) =>
 		startTransition(async () => {
 			const result = await requestSwitch({
 				data: { marketCode: target.code, removeUnavailable },
-			}).catch(() => ({ status: "refused" as const, message: t("failed") }));
-			if (result.status === "unavailable") {
+			}).catch(
+				(): SwitchMarketResult => ({
+					status: "refused",
+					notices: [],
+					marketChanged: false,
+				}),
+			);
+			const { status, marketChanged, notices } = result;
+			const noticeText = getCartNoticeText(notices, target.name);
+			if (status === "unavailable") {
 				setMarket(target);
-				setUnavailableItems(result.items);
+				setUnavailableItems(result.unavailableItems ?? []);
+				setDialogNotice(noticeText);
 				setIsDialogOpen(true);
 				return;
 			}
 			setIsDialogOpen(false);
-			if (result.status === "refused") {
-				toast.error(result.message);
-				return;
+			if (status === "refused") {
+				toast.error(
+					[result.message ?? t("failed"), noticeText].filter(Boolean).join(" "),
+				);
+			} else if (marketChanged || noticeText) {
+				toast.success(
+					[marketChanged && t("changed", { market: target.name }), noticeText]
+						.filter(Boolean)
+						.join(" "),
+				);
 			}
-			const message = result.addressRemoved
-				? "changedCartAddress"
-				: result.hasItems
-					? "changedCart"
-					: "changed";
-			toast.success(t(message, { market: target.name }));
+			const cartChanged = status === "moved" || notices.length > 0;
+			if (!marketChanged && !cartChanged) return;
 
 			// Drop the pages the router keeps: it would show their old prices while it reloads them
 			router.clearCache();
-			// The steps of the checkout were filled in for the other Market
-			if (pathname.startsWith("/checkout")) await push("/cart");
+			// The steps of the checkout no longer match the cart
+			if (
+				(status === "moved" || notices.includes("addressRemoved")) &&
+				pathname.startsWith("/checkout")
+			)
+				await push("/cart");
 			await router.invalidate();
 		});
 
@@ -75,6 +93,7 @@ export function useSwitchMarket() {
 						<li key={index}>{item}</li>
 					))}
 				</ul>
+				{dialogNotice && <p className="text-sm">{dialogNotice}</p>}
 				<AlertDialogFooter>
 					<AlertDialogCancel disabled={isPending}>
 						{t("stay")}

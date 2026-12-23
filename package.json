@@ -7,7 +7,7 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "vite dev --port 3000",
+    "dev": "npm run generate:i18n && vite dev --port 3000",
     "generate:i18n": "node scripts/compile-i18n.mjs",
     "generate:graphql": "gql.tada generate output",
     "generate": "npm run generate:i18n",
