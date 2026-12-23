@@ -73,7 +73,9 @@ export default function ProductDetailPage({
 					</BreadcrumbList>
 				</Breadcrumb>
 
+				{/* The key resets the image and the options when the route shows another product */}
 				<ProductDetail
+					key={product.id}
 					product={productForDisplay}
 					searchParams={searchParams}
 				/>

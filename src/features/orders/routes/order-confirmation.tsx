@@ -7,7 +7,6 @@ import {Separator} from '@/components/ui/separator';
 import {Price} from '@/features/pricing/price';
 import {useTranslations} from '@/platform/i18n/paraglide';
 import type {getOrderConfirmation} from '@/features/orders/order.functions';
-import {getVariantImage} from '@/features/products/product-images';
 
 export function OrderConfirmation({order}: {order: Awaited<ReturnType<typeof getOrderConfirmation>>}) {
     const t = useTranslations('OrderConfirmation');
@@ -37,7 +36,7 @@ export function OrderConfirmation({order}: {order: Awaited<ReturnType<typeof get
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {order.lines.map((line) => {
-                            const image = getVariantImage(line.productVariant);
+                            const image = line.featuredAsset;
                             return (
                                 <div key={line.id} className="flex gap-4 items-center">
                                     {image && (

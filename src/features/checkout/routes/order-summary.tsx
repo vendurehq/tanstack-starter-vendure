@@ -8,14 +8,13 @@ import type { OrderLine } from './types';
 import { useCheckout } from './checkout-provider';
 import { Price } from '@/features/pricing/price';
 import {useTranslations} from '@/platform/i18n/paraglide';
-import {getVariantImage} from '@/features/products/product-images';
 
 function OrderSummaryContent({ order, t }: { order: ReturnType<typeof useCheckout>['order']; t: ReturnType<typeof useTranslations<'Checkout'>> }) {
   return (
     <div className="space-y-4">
       <div className="space-y-3">
         {order.lines.map((line: OrderLine) => {
-          const image = getVariantImage(line.productVariant);
+          const image = line.featuredAsset;
           return (
             <div key={line.id} className="flex gap-3">
               {image ? (

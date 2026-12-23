@@ -5,10 +5,10 @@ const shippingMethod = {
 };
 
 const orderLine = {
-    id: 'line-1', quantity: 1, unitPriceWithTax: 1234, linePriceWithTax: 1234, notPurchasableReason: null,
+    id: 'line-1', quantity: 1, unitPriceWithTax: 1234, linePriceWithTax: 1234, notPurchasableReason: null, featuredAsset: null,
     productVariant: {
-        id: 'variant-1', name: 'Fixture Shoe', sku: 'FIXTURE-SHOE', featuredAsset: null,
-        product: {id: 'product-1', name: 'Fixture Shoe', slug: 'fixture-shoe', featuredAsset: null},
+        id: 'variant-1', name: 'Fixture Shoe', sku: 'FIXTURE-SHOE',
+        product: {id: 'product-1', name: 'Fixture Shoe', slug: 'fixture-shoe'},
     },
 };
 
