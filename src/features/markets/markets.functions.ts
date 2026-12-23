@@ -1,15 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { m } from "@/paraglide/messages.js";
-import { invalidatePublicTag } from "@/platform/cache/public-cache";
 import { noStoreMiddleware } from "@/platform/middleware";
 import {
-	fetchMarkets,
+	getChosenMarketCode,
 	getMarketCode,
-	getMarkets,
 	setMarketCode,
 } from "@/platform/vendure/market.server";
 import { type MoveCartResult, moveCart } from "./move-cart";
+import { refreshMarkets } from "./refresh-markets";
 
 export interface SwitchMarketResult extends MoveCartResult {
 	marketChanged: boolean;
@@ -30,10 +29,7 @@ export const switchMarket = createServerFn({ method: "POST" })
 	.handler(async ({ data }): Promise<SwitchMarketResult> => {
 		const { marketCode, removeUnavailable } = data;
 		try {
-			const markets = await fetchMarkets();
-			// The next page must not read an old list, which may not have the chosen Market
-			if (JSON.stringify(markets) !== JSON.stringify(await getMarkets()))
-				invalidatePublicTag("markets");
+			const markets = await refreshMarkets();
 			if (!markets.some((market) => market.code === marketCode)) {
 				return {
 					status: "refused",
@@ -47,11 +43,12 @@ export const switchMarket = createServerFn({ method: "POST" })
 			const canChange =
 				result.status === "moved" || result.status === "unchanged";
 			// With one Market there is no choice to keep
+			const canChoose = canChange && markets.length > 1;
 			const marketChanged =
-				canChange &&
-				markets.length > 1 &&
-				marketCode !== (await getMarketCode());
-			if (marketChanged) setMarketCode(marketCode);
+				canChoose && marketCode !== (await getMarketCode());
+			// The default Market is a choice too: sign-in then does not take over the Market of the cart
+			if (canChoose && marketCode !== getChosenMarketCode())
+				setMarketCode(marketCode);
 			return { ...result, marketChanged };
 		} catch (error) {
 			console.error("Could not change the Market", error);

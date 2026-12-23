@@ -11,7 +11,7 @@ export const verifyAccountAction = createServerFn({ method: 'POST' })
   .validator(verificationInputSchema)
   .handler(async ({ data }) => {
     try {
-      const result = await mutateOnServer(VerifyCustomerAccountMutation, { token: data.token, password: data.password })
+      const result = await mutateOnServer(VerifyCustomerAccountMutation, { token: data.token, password: data.password }, { useAuthToken: true })
       const verification = result.data.verifyCustomerAccount
       if (verification.__typename !== 'CurrentUser') return { error: verification.message }
       await completeSignIn(result.token)

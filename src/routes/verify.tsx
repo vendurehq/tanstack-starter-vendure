@@ -33,7 +33,11 @@ function VerifyRoute() {
     verifyAccount({data: {token}})
       .then(async (res) => {
         // Successful verification logs the customer in; reload cached loaders
-        if (!('error' in res)) await router.invalidate()
+        if (!('error' in res)) {
+          // Sign-in can change the Market. Drop the pages the router keeps, with their old prices.
+          router.clearCache()
+          await router.invalidate()
+        }
         setResult(res)
         showCartNotice()
       })

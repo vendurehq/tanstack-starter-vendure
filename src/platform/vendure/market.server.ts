@@ -60,6 +60,11 @@ export async function getMarkets(): Promise<Market[]> {
 	});
 }
 
+/** The Market the customer has chosen on this device. The server may no longer have it. */
+export function getChosenMarketCode(): string | undefined {
+	return getCookie(MARKET_COOKIE);
+}
+
 /**
  * The Market the customer has chosen, or the default one if there is no choice or
  * the server no longer has it. Undefined if there is no choice to make.
@@ -68,7 +73,7 @@ export async function getCurrentMarket(): Promise<Market | undefined> {
 	const markets = await getMarkets();
 	if (markets.length < 2) return undefined;
 
-	const chosenCode = getCookie(MARKET_COOKIE);
+	const chosenCode = getChosenMarketCode();
 	return (
 		markets.find((market) => market.code === chosenCode) ??
 		markets.find((market) => market.isDefault)

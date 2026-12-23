@@ -49,6 +49,8 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
 		setServerError(null);
 
 		startTransition(async () => {
+			// Sign-in can change the Market. Drop the pages the router keeps, with their old prices.
+			router.clearCache();
 			const result = await login({ data: { ...data, redirectTo } });
 			if (result?.error) {
 				setServerError(result.error);

@@ -13,7 +13,7 @@ export const resetPasswordAction = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     if (data.password !== data.confirmPassword) return { error: m.Errors_passwordsMismatch() }
     try {
-      const result = await mutateOnServer(ResetPasswordMutation, { token: data.token, password: data.password })
+      const result = await mutateOnServer(ResetPasswordMutation, { token: data.token, password: data.password }, { useAuthToken: true })
       const reset = result.data.resetPassword
       if (reset.__typename !== 'CurrentUser') return { error: reset.message }
       await completeSignIn(result.token)
