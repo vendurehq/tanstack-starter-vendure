@@ -73,6 +73,9 @@ jobs:
           npm start > server.log 2>&1 &
           timeout 90 bash -c 'until grep -q "Test server ready" server.log; do sleep 1; done' || { cat server.log; exit 1; }
         working-directory: .github/test-server
+      # Before the build, which generates the files whose absence this checks
+      - name: Check the first start of the dev server on a clean checkout
+        run: .github/test-server/check-first-start.sh
       - run: npm run build
         env:
           VITE_SITE_URL: https://example.com

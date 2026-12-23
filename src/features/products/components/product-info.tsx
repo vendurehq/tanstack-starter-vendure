@@ -146,6 +146,16 @@ export function ProductInfo({product, selectedOptions, onSelectedOptionsChange}:
     const selectedOptionNames = getSelectedOptionNames(product.optionGroups, selectedOptions);
     const lowestVariantPrice = getLowestVariantPrice(product.variants);
 
+    // The price of the chosen variant, or the lowest one until the customer chooses.
+    const displayPrice = price !== null ? (
+        <Price value={price} currencyCode={currencyCode}/>
+    ) : !selectedVariant && lowestVariantPrice !== null ? (
+        <>
+            {t('from')}{' '}
+            <Price value={lowestVariantPrice} currencyCode={currencyCode}/>
+        </>
+    ) : null;
+
     // One label and icon for both purchase actions, so they never disagree.
     const purchaseIcon = isAdded
         ? <CheckCircle2 className="mr-2 h-5 w-5"/>
@@ -165,9 +175,9 @@ export function ProductInfo({product, selectedOptions, onSelectedOptionsChange}:
             {/* Product Title & Price */}
             <div className="space-y-2">
                 <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{product.name}</h1>
-                {price !== null && (
+                {displayPrice && (
                     <p className="text-2xl md:text-3xl text-muted-foreground font-semibold mt-3">
-                        <Price value={price} currencyCode={currencyCode}/>
+                        {displayPrice}
                     </p>
                 )}
             </div>
@@ -259,16 +269,7 @@ export function ProductInfo({product, selectedOptions, onSelectedOptionsChange}:
             >
                 <div className="flex items-center gap-3 px-4 py-3">
                     <div className="min-w-0 flex-1">
-                        <p className="truncate text-base font-semibold">
-                            {price !== null ? (
-                                <Price value={price} currencyCode={currencyCode}/>
-                            ) : !selectedVariant && lowestVariantPrice !== null ? (
-                                <>
-                                    {t('from')}{' '}
-                                    <Price value={lowestVariantPrice} currencyCode={currencyCode}/>
-                                </>
-                            ) : null}
-                        </p>
+                        <p className="truncate text-base font-semibold">{displayPrice}</p>
                         {product.optionGroups.length > 0 && (
                             <p className="truncate text-xs text-muted-foreground">
                                 {selectedOptionNames.length > 0
