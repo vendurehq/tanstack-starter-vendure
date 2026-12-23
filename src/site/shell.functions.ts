@@ -5,7 +5,7 @@ import {
 } from "@/features/account/graphql";
 import { GetActiveOrderQuery } from "@/features/cart/graphql";
 import { getTopCollections } from "@/features/collections/top-collections";
-import { getMarketChoice } from "@/features/markets/market-choice";
+import { getCartMarketOption, getMarketChoice } from "@/features/markets/market-choice";
 import { getLocale } from "@/paraglide/runtime";
 import { noStoreMiddleware } from "@/platform/middleware";
 import { queryOnServer } from "@/platform/vendure/api.server";
@@ -18,7 +18,11 @@ export const getPublicShellData = createServerFn({ method: "GET" }).handler(
 		const locale = getLocale();
 		const marketCode = await getMarketCode();
 		const collections = await getTopCollections(locale, marketCode);
-		return { collections, marketChoice: await getMarketChoice(locale) };
+		return {
+			collections,
+			marketChoice: await getMarketChoice(locale),
+			cartMarket: await getCartMarketOption(locale),
+		};
 	},
 );
 

@@ -9,16 +9,15 @@ const rootRoute = getRouteApi("__root__");
 
 /**
  * Tells the customer that the cart is in another Market than the storefront, and
- * offers to move it. This happens with a cart of an earlier visit which has items
- * that this Market does not sell. The customer can still check out.
+ * offers to move it. This happens with a cart of an earlier visit, if this
+ * Market does not sell its items or the Market of the cart was removed. The customer can still check out.
  */
 export function CartMarketNotice({
 	cartMarketCode,
 }: {
 	cartMarketCode: string | undefined;
 }) {
-	const { marketChoice } = rootRoute.useLoaderData();
-	const market = marketChoice?.current;
+	const { cartMarket: market } = rootRoute.useLoaderData();
 	if (!market || !cartMarketCode || market.code === cartMarketCode) return null;
 
 	return <MoveCartNotice market={market} />;

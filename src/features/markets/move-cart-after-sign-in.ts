@@ -1,7 +1,7 @@
 import { setCookie } from "@tanstack/react-start/server";
 import { getLocale } from "@/paraglide/runtime";
 import { env } from "@/platform/env.server";
-import { getCurrentMarket } from "@/platform/vendure/market.server";
+import { getMarketForCart, getMarkets } from "@/platform/vendure/market.server";
 import { CART_NOTICE_COOKIE } from "./cart-notice-cookie";
 import { getMarketName } from "./market-name";
 import { moveCart } from "./move-cart";
@@ -13,13 +13,13 @@ import { moveCart } from "./move-cart";
  */
 export async function moveCartAfterSignIn(token: string | undefined) {
 	try {
-		const market = await getCurrentMarket();
+		const market = await getMarketForCart();
 		if (!market) return;
 
 		const { notices } = await moveCart(market.code, { token });
 		if (!notices.length) return;
 
-		const notice = { market: getMarketName(market, getLocale()), notices };
+		const notice = { market: getMarketName(market, await getMarkets(), getLocale()), notices };
 		setCookie(CART_NOTICE_COOKIE, JSON.stringify(notice), {
 			sameSite: "lax",
 			secure: env.NODE_ENV === "production",

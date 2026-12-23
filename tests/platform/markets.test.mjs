@@ -5,7 +5,7 @@ import test from 'node:test';
 import ts from 'typescript';
 
 const sourceRoot = path.join(import.meta.dirname, '..', '..', 'src');
-const transport = ['queryOnServer', 'mutateOnServer', 'request'];
+const transport = ['queryOnServer', 'mutateOnServer'];
 
 /** These operations have the same result in every Market, or run before the customer has one. */
 const marketIndependent = [
@@ -58,6 +58,10 @@ function findViolations(sources) {
             const {line} = source.getLineAndCharacterOfPosition(call.getStart());
             violations.push(`${source.fileName}:${line + 1} ${call.expression.getText()}() ${reason}`);
         };
+        // It does not know the Market of the customer, so only platform/vendure may use it
+        if (!/platform[\\/]vendure[\\/]/.test(source.fileName)) {
+            for (const call of findCalls(source, ['executeVendureRequest'])) report(call, 'must be queryOnServer() or mutateOnServer()');
+        }
         const dependsOnMarket = call => !marketIndependent.includes(call.arguments[0]?.getText());
         for (const call of findCalls(source, transport).filter(dependsOnMarket)) {
             if (!hasOption(call, 'marketCode', 'useAuthToken')) report(call, 'must have the option marketCode or useAuthToken');
@@ -91,6 +95,7 @@ test('the check finds each request without the Market', () => {
     assert.equal(violationsOf('page', good), 1);
     // A second request without it, although the first one has it
     assert.equal(violationsOf('page:${marketCode}', `${good} await queryOnServer(B, {}, {languageCode});`), 2);
-    assert.equal(violationsOf('page:${marketCode}', `${good} await request(B, {}, {useAuthToken: true});`), 1);
+    assert.equal(violationsOf('page:${marketCode}', `${good} await mutateOnServer(B, {}, {useAuthToken: true});`), 1);
+    assert.equal(violationsOf('page:${marketCode}', `${good} await executeVendureRequest<A>({query, variables});`), 1);
     assert.equal(violationsOf('page:${marketCode}', 'await queryOnServer(A, {marketCode}, {languageCode});'), 2);
 });

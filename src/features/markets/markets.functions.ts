@@ -46,8 +46,11 @@ export const switchMarket = createServerFn({ method: "POST" })
 			const result = await moveCart(marketCode, { removeUnavailable });
 			const canChange =
 				result.status === "moved" || result.status === "unchanged";
+			// With one Market there is no choice to keep
 			const marketChanged =
-				canChange && marketCode !== (await getMarketCode());
+				canChange &&
+				markets.length > 1 &&
+				marketCode !== (await getMarketCode());
 			if (marketChanged) setMarketCode(marketCode);
 			return { ...result, marketChanged };
 		} catch (error) {
