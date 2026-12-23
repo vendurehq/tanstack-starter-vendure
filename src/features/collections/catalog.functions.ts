@@ -5,6 +5,7 @@ import { buildSearchInput } from "@/features/search/search-helpers";
 import { getLocale } from "@/paraglide/runtime";
 import { catalogSearchSchema } from "@/platform/tanstack/search";
 import { queryOnServer } from "@/platform/vendure/api.server";
+import { getMarketCode } from "@/platform/vendure/market.server";
 import { GetCollectionPageQuery } from "./graphql";
 
 const collectionPageSchema = catalogSearchSchema.extend({
@@ -24,7 +25,7 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
 					collectionSlug: data.slug,
 				}),
 			},
-			{ languageCode: locale },
+			{ languageCode: locale, marketCode: await getMarketCode() },
 		);
 		const collection = productData.data.collection;
 		if (!collection) return null;

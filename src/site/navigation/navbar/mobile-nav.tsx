@@ -13,6 +13,8 @@ import {
     SheetTitle,
     SheetClose,
 } from '@/components/ui/sheet';
+import type {MarketChoice} from '@/features/markets/market-choice';
+import {MarketPicker} from '@/features/markets/market-picker';
 import {useTranslations} from '@/platform/i18n/paraglide';
 import {LoginButton} from '@/site/navigation/navbar/login-button';
 import {MobilePreferences} from '@/site/navigation/navbar/mobile-preferences';
@@ -27,6 +29,7 @@ interface Collection {
 interface MobileNavProps {
     collections: Collection[];
     personalized: Promise<Awaited<ReturnType<typeof getPersonalizedShellData>>>;
+    marketChoice: MarketChoice | null;
 }
 
 const rowClassName =
@@ -35,6 +38,7 @@ const rowClassName =
 export function MobileNav({
     collections,
     personalized,
+    marketChoice,
 }: MobileNavProps) {
     const t = useTranslations('Navigation');
     const [open, setOpen] = useState(false);
@@ -75,6 +79,8 @@ export function MobileNav({
                             onChange={(e) => setSearchValue(e.target.value)}
                         />
                     </form>
+
+                    {marketChoice && <MarketPicker choice={marketChoice} className="h-11 w-full" />}
 
                     {/* Shop All */}
                     <div>

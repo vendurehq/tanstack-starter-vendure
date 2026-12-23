@@ -4,14 +4,17 @@ import {
 	GetActiveCustomerQuery,
 	GetCustomerAddressesQuery,
 } from "@/features/account/graphql";
-import { getAvailableCountriesCached } from "@/features/checkout/countries";
+import {
+	filterMarketCountries,
+	getAvailableCountriesCached,
+} from "@/features/checkout/countries";
 import {
 	GetActiveOrderForCheckoutQuery,
 	GetEligiblePaymentMethodsQuery,
 	GetEligibleShippingMethodsQuery,
 } from "@/features/checkout/graphql";
-import { storefrontContextMiddleware } from "@/platform/middleware/storefront-context";
 import { noStoreMiddleware } from "@/platform/middleware";
+import { storefrontContextMiddleware } from "@/platform/middleware/storefront-context";
 import { queryOnServer } from "@/platform/vendure/api.server";
 
 /**
@@ -32,11 +35,7 @@ export const getCheckoutRouteData = createServerFn({ method: "GET" })
 			paymentMethodsResult,
 		] = await Promise.all([
 			queryOnServer(GetActiveCustomerQuery, {}, { useAuthToken: true }),
-			queryOnServer(
-				GetActiveOrderForCheckoutQuery,
-				{},
-				{ useAuthToken: true },
-			),
+			queryOnServer(GetActiveOrderForCheckoutQuery, {}, { useAuthToken: true }),
 			queryOnServer(GetCustomerAddressesQuery, {}, { useAuthToken: true }),
 			getAvailableCountriesCached(locale),
 			queryOnServer(
@@ -44,11 +43,7 @@ export const getCheckoutRouteData = createServerFn({ method: "GET" })
 				{},
 				{ useAuthToken: true },
 			),
-			queryOnServer(
-				GetEligiblePaymentMethodsQuery,
-				{},
-				{ useAuthToken: true },
-			),
+			queryOnServer(GetEligiblePaymentMethodsQuery, {}, { useAuthToken: true }),
 		]);
 		const isGuest = !customerResult.data.activeCustomer;
 
@@ -69,7 +64,7 @@ export const getCheckoutRouteData = createServerFn({ method: "GET" })
 		return {
 			activeOrder,
 			addresses: addressesResult.data.activeCustomer?.addresses ?? [],
-			countries,
+			countries: filterMarketCountries(countries, activeOrder.market),
 			shippingMethods: shippingMethodsResult.data.eligibleShippingMethods ?? [],
 			paymentMethods:
 				paymentMethodsResult.data.eligiblePaymentMethods?.filter(

@@ -44,12 +44,17 @@ import {
 	GetCollectionProductsQuery,
 	GetTopCollectionsQuery,
 } from "@/features/collections/graphql";
+import {
+	GetCartToMoveQuery,
+	SetOrderMarketMutation,
+	UnsetOrderShippingAddressMutation,
+} from "@/features/markets/graphql";
 import { GetOrderByCodeQuery } from "@/features/orders/graphql";
 import { GetProductDetailQuery } from "@/features/products/graphql";
 import { SearchProductsQuery } from "@/features/search/graphql";
-import { registerShopOperations } from "@/platform/vendure/api.server";
-import { GetActiveScopeQuery } from "@/platform/vendure/scope-graphql";
 import { SitemapEntriesQuery } from "@/platform/seo/graphql";
+import { GetMarketsQuery } from "@/platform/vendure/market.server";
+import { registerShopOperations } from "@/platform/vendure/request.server";
 
 // Every GraphQL operation the storefront may send to the Vendure Shop API.
 // The transport rejects any request whose document does not exactly match
@@ -94,6 +99,9 @@ registerShopOperations([
 	GetProductDetailQuery,
 	SearchProductsQuery,
 	GetOrderByCodeQuery,
-	GetActiveScopeQuery,
+	GetMarketsQuery,
+	GetCartToMoveQuery,
+	SetOrderMarketMutation,
+	UnsetOrderShippingAddressMutation,
 	SitemapEntriesQuery,
 ]);

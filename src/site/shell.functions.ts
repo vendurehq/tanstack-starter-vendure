@@ -4,31 +4,25 @@ import {
 	GetActiveCustomerQuery,
 } from "@/features/account/graphql";
 import { GetActiveOrderQuery } from "@/features/cart/graphql";
-import { GetTopCollectionsQuery } from "@/features/collections/graphql";
+import { getTopCollections } from "@/features/collections/top-collections";
+import { getCartMarketOption, getMarketChoice } from "@/features/markets/market-choice";
 import { getLocale } from "@/paraglide/runtime";
-import { cachedPublicData } from "@/platform/cache/public-cache";
 import { noStoreMiddleware } from "@/platform/middleware";
 import { queryOnServer } from "@/platform/vendure/api.server";
 import { readFragment } from "@/platform/vendure/graphql";
+import { getMarketCode } from "@/platform/vendure/market.server";
 
-/** Public shell with internally cached catalog data. */
+/** Shell with internally cached catalog data. It depends on the Market of the customer. */
 export const getPublicShellData = createServerFn({ method: "GET" }).handler(
 	async () => {
 		const locale = getLocale();
-		const collections = await cachedPublicData({
-			key: `collections:top:${locale}`,
-			tags: [`collections-${locale}`],
-			ttlMs: 5 * 60 * 1000,
-			load: async () =>
-				(
-					await queryOnServer(
-						GetTopCollectionsQuery,
-						{},
-						{ languageCode: locale },
-					)
-				).data.collections.items,
-		});
-		return { collections };
+		const marketCode = await getMarketCode();
+		const collections = await getTopCollections(locale, marketCode);
+		return {
+			collections,
+			marketChoice: await getMarketChoice(locale),
+			cartMarket: await getCartMarketOption(locale),
+		};
 	},
 );
 

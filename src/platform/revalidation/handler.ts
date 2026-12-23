@@ -3,14 +3,14 @@ import { invalidatePublicTag } from "../cache/public-cache.ts";
 import { env } from "../env.server.ts";
 import { routing } from "../i18n/routing.ts";
 
-type TagKind = "global" | "locale-only" | "currency-dependent";
+type TagKind = "global" | "locale";
 const TAG_RULES: ReadonlyArray<{ match: string | RegExp; kind: TagKind }> = [
-	{ match: "channel", kind: "global" },
-	{ match: "collections", kind: "locale-only" },
-	{ match: "countries", kind: "locale-only" },
-	{ match: "featured", kind: "currency-dependent" },
-	{ match: /^product-.+$/, kind: "currency-dependent" },
-	{ match: /^related-products-.+$/, kind: "currency-dependent" },
+	{ match: "markets", kind: "global" },
+	{ match: "collections", kind: "locale" },
+	{ match: "countries", kind: "locale" },
+	{ match: "featured", kind: "locale" },
+	{ match: /^product-.+$/, kind: "locale" },
+	{ match: /^related-products-.+$/, kind: "locale" },
 ];
 const MAX_TAGS_PER_REQUEST = 100;
 
@@ -58,7 +58,6 @@ export async function handleRevalidation(request: Request) {
 			);
 		}
 
-		let currencies: string[] | undefined;
 		const results: Array<{ tag: string; success: boolean; error?: string }> =
 			[];
 		for (const rawTag of body.tags) {
@@ -75,25 +74,14 @@ export async function handleRevalidation(request: Request) {
 				results.push({ tag: rawTag, success: false, error: "Unknown tag" });
 				continue;
 			}
-			if (kind === "currency-dependent") {
-				const { getActiveCurrencyCode } = await import("../vendure/scope.ts");
-				currencies ??= [await getActiveCurrencyCode()];
-			}
-			const currencyCodes = currencies ?? [];
-			const locales = kind === "global" ? [null] : routing.locales;
-			for (const locale of locales) {
-				const expanded =
-					kind === "global"
-						? [rawTag]
-						: kind === "locale-only"
-							? [`${rawTag}-${locale}`]
-							: currencyCodes.map(
-									(currency) => `${rawTag}-${locale}-${currency}`,
-								);
-				for (const tag of expanded) {
-					invalidatePublicTag(tag);
-					results.push({ tag, success: true });
-				}
+			// Tags with a locale cover every Market
+			const expanded =
+				kind === "global"
+					? [rawTag]
+					: routing.locales.map((locale) => `${rawTag}-${locale}`);
+			for (const tag of expanded) {
+				invalidatePublicTag(tag);
+				results.push({ tag, success: true });
 			}
 		}
 		const allSuccessful = results.every((result) => result.success);

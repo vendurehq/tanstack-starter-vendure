@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Field, FieldLabel, FieldError, FieldGroup } from '@/components/ui/field';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useForm, Controller } from 'react-hook-form';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from '@/platform/tanstack/navigation';
@@ -50,6 +51,7 @@ export default function ShippingAddressStep({ onComplete }: ShippingAddressStepP
   });
   const [dialogOpen, setDialogOpen] = useState(addresses.length === 0 && !isGuest);
   const [loading, setLoading] = useState(false);
+  const [addressError, setAddressError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [useSameForBilling, setUseSameForBilling] = useState(true);
   const saveShippingAddress = useServerFn(setShippingAddress);
@@ -92,7 +94,7 @@ export default function ShippingAddressStep({ onComplete }: ShippingAddressStepP
       const selectedAddress = addresses.find(a => a.id === selectedAddressId);
       if (!selectedAddress) return;
 
-      await saveShippingAddress({data: {shippingAddress: {
+      const { error } = await saveShippingAddress({data: {shippingAddress: {
         fullName: selectedAddress.fullName || '',
         company: selectedAddress.company || '',
         streetLine1: selectedAddress.streetLine1,
@@ -103,6 +105,8 @@ export default function ShippingAddressStep({ onComplete }: ShippingAddressStepP
         countryCode: selectedAddress.country.code,
         phoneNumber: selectedAddress.phoneNumber || '',
       }, useSameForBilling}});
+      setAddressError(error);
+      if (error) return;
 
       await router.refresh();
       onComplete();
@@ -132,7 +136,10 @@ export default function ShippingAddressStep({ onComplete }: ShippingAddressStepP
   const onSubmitGuestAddress = async (data: AddressFormData) => {
     setLoading(true);
     try {
-      await saveShippingAddress({data: {shippingAddress: data, useSameForBilling}});
+      const { error } = await saveShippingAddress({data: {shippingAddress: data, useSameForBilling}});
+      setAddressError(error);
+      if (error) return;
+
       await router.refresh();
       onComplete();
     } catch (error) {
@@ -142,9 +149,16 @@ export default function ShippingAddressStep({ onComplete }: ShippingAddressStepP
     }
   };
 
+  const errorAlert = addressError && (
+    <Alert variant="destructive">
+      <AlertDescription>{addressError}</AlertDescription>
+    </Alert>
+  );
+
   if (isGuest) {
     return (
       <div className="space-y-6">
+        {errorAlert}
         <form onSubmit={handleSubmit(onSubmitGuestAddress)}>
           <FieldGroup>
             <div className="grid grid-cols-2 gap-4">
@@ -258,6 +272,7 @@ export default function ShippingAddressStep({ onComplete }: ShippingAddressStepP
 
   return (
     <div className="space-y-6">
+      {errorAlert}
       {addresses.length > 0 && (
         <div className="space-y-4">
           <h3 className="font-semibold">{t('selectSavedAddress')}</h3>

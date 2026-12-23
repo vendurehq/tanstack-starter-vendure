@@ -77,5 +77,6 @@
   "Checkout_toBeCalculated": "Wird noch berechnet",
   "Checkout_total": "Gesamt",
   "Checkout_item": "Artikel",
-  "Checkout_items": "Artikel"
+  "Checkout_items": "Artikel",
+  "Checkout_countryNotInMarket": "Wir können diesen Warenkorb nicht in dieses Land liefern. Wählen Sie eine andere Adresse. Für eine Lieferung in dieses Land ändern Sie Ihre Region."
 }

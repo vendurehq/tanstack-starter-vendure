@@ -1,8 +1,8 @@
+import { completeSignIn } from '@/features/authentication/complete-sign-in'
 import { LoginMutation } from '@/features/authentication/graphql'
 import { loginInputSchema } from '@/features/authentication/schemas'
 import { m } from '@/paraglide/messages.js'
 import { authRateLimitMiddleware, noStoreMiddleware } from '@/platform/middleware'
-import { setAuthToken } from '@/platform/vendure/auth-token.server'
 import { mutateOnServer } from '@/platform/vendure/api.server'
 import { isRedirect, redirect } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
@@ -18,7 +18,7 @@ export const loginAction = createServerFn({ method: 'POST' })
       if (login.__typename !== 'CurrentUser') {
         return { error: login.__typename === 'NotVerifiedError' ? m.Errors_verifyEmailFirst() : m.Errors_invalidCredentials() }
       }
-      if (result.token) setAuthToken(result.token)
+      await completeSignIn(result.token)
       throw redirect({ href: safeInternalRedirect(data.redirectTo) })
     } catch (error) {
       if (isRedirect(error)) throw error

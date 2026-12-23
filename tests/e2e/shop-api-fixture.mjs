@@ -13,7 +13,7 @@ const orderLine = {
 };
 
 const order = {
-    id: 'order-1', code: 'FIXTURE', state: 'AddingItems', totalQuantity: 1, currencyCode: 'EUR',
+    id: 'order-1', code: 'FIXTURE', state: 'AddingItems', totalQuantity: 1, currencyCode: 'EUR', market: {code: 'default', countries: []},
     subTotal: 1234, subTotalWithTax: 1234, shipping: 0, shippingWithTax: 0,
     total: 1234, totalWithTax: 1234, couponCodes: ['FIXTURE10'], discounts: [],
 };
@@ -33,16 +33,7 @@ const checkoutOrder = {
 };
 
 const responses = {
-    GetActiveScope: {activeScope: {
-        store: {id: 'store-1', code: 'default', defaultLanguageCode: 'en'},
-        market: {
-            // Differs from the currency of the prices, like a scope that is still cached
-            // after the Market changed.
-            id: 'market-1', code: 'default', currencyCode: 'GBP',
-            defaultLanguageCode: 'en', availableLanguageCodes: ['en', 'de'],
-        },
-        salesChannel: {id: 'sales-channel-1', code: 'default'},
-    }},
+    GetMarkets: {activeScope: {market: {code: 'default'}, availableMarkets: [{code: 'default', currencyCode: 'EUR', countries: []}]}},
     GetActiveCustomer: {activeCustomer: null},
     GetTopCollections: {collections: {items: []}},
     SearchProducts: {search: {

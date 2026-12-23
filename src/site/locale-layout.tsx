@@ -1,6 +1,7 @@
 import { getRouteApi } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { CartNoticeToast } from "@/features/markets/cart-notice";
 import { Footer } from "@/site/footer";
 import { Navbar } from "@/site/navigation/navbar";
 import { ThemeProvider } from "@/site/providers/theme-provider";
@@ -14,10 +15,12 @@ export function LocaleLayout({ children }: { children: ReactNode }) {
 			<Navbar
 				collections={shell.collections}
 				personalized={shell.personalized}
+				marketChoice={shell.marketChoice}
 			/>
 			{children}
 			<Footer collections={shell.collections} />
 			<Toaster />
+			<CartNoticeToast />
 		</ThemeProvider>
 	);
 }

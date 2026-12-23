@@ -19,6 +19,8 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     const router = useRouter();
     const [state, formAction, isPending] = useActionState(
         async (_previousState: {error?: string} | undefined, formData: FormData) => {
+            // Sign-in can change the Market. Drop the pages the router keeps, with their old prices.
+            router.clearCache();
             const result = await resetPassword({data: {
                 token: String(formData.get('token') ?? ''),
                 password: String(formData.get('password') ?? ''),

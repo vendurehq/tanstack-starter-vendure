@@ -11,6 +11,7 @@ const envSchema = z.object({
 	VENDURE_SALES_CHANNEL_TOKEN_HEADER: z
 		.string()
 		.default("vendure-sales-channel-token"),
+	VENDURE_MARKET_HEADER: z.string().default("vendure-market"),
 	NODE_ENV: z
 		.enum(["development", "production", "test"])
 		.default("development"),
