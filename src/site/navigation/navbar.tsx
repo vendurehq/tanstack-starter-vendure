@@ -53,7 +53,7 @@ export function Navbar({
 								className="h-6 w-auto dark:invert"
 							/>
 						</NavigationLink>
-						<nav className="hidden md:flex min-w-0 items-center">
+						<nav className="hidden md:flex min-w-0 flex-1 items-center">
 							<Suspense>
 								<NavbarCollections collections={collections} />
 							</Suspense>

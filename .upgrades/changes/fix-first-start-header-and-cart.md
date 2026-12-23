@@ -15,7 +15,7 @@ Make the first start of a new checkout work, fit the header from 1024 px up, and
 ## Invariants
 
 - The dev server serves its first page on a checkout without `src/paraglide`, also when it is started with `vite dev`.
-- From 1024 px up, all controls of the header are inside the window. A collection which has no room is left out, never cut off.
+- From 1024 px up, all controls of the header are inside the window. A collection which has no room is in a "More" menu at the end of the list, never cut off.
 - The cart in the header is empty after an order.
 - The product page shows a price before a variant is chosen.
 - No message states a shipping threshold or another amount of money.
