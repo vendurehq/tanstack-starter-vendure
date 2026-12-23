@@ -26,7 +26,7 @@ export interface MoveCartResult {
 	message?: string;
 }
 
-/** The Market of the cart. Undefined without a cart. */
+/** The Market of the cart. Undefined if there is no cart, or it is empty: that one has no prices to keep. */
 export async function getCartMarketCode(
 	token = getAuthToken(),
 ): Promise<string | undefined> {
@@ -36,7 +36,8 @@ export async function getCartMarketCode(
 		{},
 		{ token, useAuthToken: true },
 	);
-	return data.activeOrder?.market?.code;
+	const cart = data.activeOrder;
+	return cart?.lines.length ? cart.market?.code : undefined;
 }
 
 /**

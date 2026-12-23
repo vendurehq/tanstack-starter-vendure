@@ -1,5 +1,5 @@
 import { type DocumentNode, print } from "graphql";
-import { doNotCacheResult } from "../cache/public-cache.ts";
+import { doNotCacheResult, invalidatePublicTag } from "../cache/public-cache.ts";
 import { env } from "../env.server.ts";
 import { logAndThrowPublicError } from "../errors.server.ts";
 import { getAuthToken } from "./auth-token.server.ts";
@@ -142,6 +142,8 @@ export async function executeVendureRequest<T>({
 		if (options?.marketCode && code === "core.market-code-not-found") {
 			// The Market may come back, and must not find the prices of the default one
 			doNotCacheResult();
+			// The list of Markets is old
+			invalidatePublicTag("markets");
 			return executeVendureRequest({
 				query,
 				variables,

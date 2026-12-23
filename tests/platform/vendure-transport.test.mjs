@@ -62,9 +62,14 @@ test('Vendure transport names the Market, and uses the default one if the server
     const cached = () => cachedPublicData({key: 'price:uk', tags: [], ttlMs: 60_000, load});
     try {
         clearPublicCache();
+        let lists = 0;
+        const list = () => cachedPublicData({key: 'markets', tags: ['markets'], ttlMs: 60_000, load: async () => ++lists});
+        await list();
         removed = true;
         assert.equal(await cached(), 'default');
         assert.deepEqual(markets, ['uk', undefined]);
+        // The list of Markets was old
+        assert.equal(await list(), 2);
         // The result of the default Market is not cached under the code of the other one
         removed = false;
         assert.equal(await cached(), 'uk');

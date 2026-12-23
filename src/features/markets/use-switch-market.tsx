@@ -64,7 +64,11 @@ export function useSwitchMarket() {
 				);
 			}
 			const cartChanged = status === "moved" || notices.length > 0;
-			if (!marketChanged && !cartChanged) return;
+			if (!marketChanged && !cartChanged) {
+				// The picker may show a Market which no longer exists
+				if (status === "refused") await router.invalidate();
+				return;
+			}
 
 			// Drop the pages the router keeps: it would show their old prices while it reloads them
 			router.clearCache();
