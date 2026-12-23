@@ -5,6 +5,7 @@ areas:
   - checkout
   - collections
   - products
+  - tooling
 ---
 
 ## Intent
@@ -16,6 +17,7 @@ Show a page instead of an error message in JSON while the Shop API does not answ
 - If the root loader fails, the server renders an HTML error page with status 500 and a button to try again.
 - An empty list of collections or featured products is not cached.
 - `/checkout` without a session redirects to the cart.
+- The README start command loads `.env`.
 
 ## Integration guidance
 
