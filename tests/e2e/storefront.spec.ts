@@ -156,3 +156,10 @@ test('account navigation is guarded and the API route is never localized', async
     expect(response.url()).toContain('/api/revalidate');
     expect(response.url()).not.toContain('/en/api/');
 });
+
+test('checkout without a session shows the empty cart', async ({page}) => {
+    await page.goto('/en/checkout');
+
+    await expect(page).toHaveURL(/\/en\/cart/);
+    await expect(page.getByText(/Your cart is empty/i)).toBeVisible();
+});

@@ -10,6 +10,8 @@ const rootRoute = getRouteApi("__root__");
 
 export function LocaleLayout({ children }: { children: ReactNode }) {
 	const shell = rootRoute.useLoaderData();
+	// Without the shell data, the error page renders alone
+	if (!shell) return <ThemeProvider>{children}</ThemeProvider>;
 	return (
 		<ThemeProvider>
 			<Navbar

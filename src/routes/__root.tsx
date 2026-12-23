@@ -1,11 +1,9 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import {
 	createRootRoute,
-	type ErrorComponentProps,
 	HeadContent,
 	ScriptOnce,
 	Scripts,
-	useRouter,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 
@@ -16,6 +14,7 @@ import { SITE_NAME } from "@/config/metadata";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime";
 import { Link } from "@/platform/tanstack/navigation";
+import { StorefrontError } from "@/site/error-page";
 import { LocaleLayout } from "@/site/locale-layout";
 import { themeScript } from "@/site/providers/theme-provider";
 import {
@@ -75,21 +74,6 @@ function StorefrontNotFound() {
 			<Button render={<Link href="/" />} nativeButton={false}>
 				{m.NotFound_goHome()}
 			</Button>
-		</div>
-	);
-}
-
-function StorefrontError({ error }: ErrorComponentProps) {
-	const router = useRouter();
-	console.error(error);
-
-	return (
-		<div className="container mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center gap-4 px-4 text-center">
-			<h1 className="text-3xl font-bold">Something went wrong</h1>
-			<p className="text-muted-foreground">
-				An unexpected error occurred. Please try again.
-			</p>
-			<Button onClick={() => router.invalidate()}>Try again</Button>
 		</div>
 	);
 }

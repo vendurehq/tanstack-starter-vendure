@@ -169,7 +169,7 @@ TanStack Start generates `src/routeTree.gen.ts` through its Vite plugin during
 development and production builds. The committed file lets type checks run
 without a second route generator that can drift from TanStack Start.
 
-Run the production server with `node .output/server/index.mjs`.
+The production server does not read `.env` by itself. Run it with `node --env-file=.env .output/server/index.mjs`, or set the variables in the environment of the process.
 
 ## Learn More
 

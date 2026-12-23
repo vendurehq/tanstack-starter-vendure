@@ -13,6 +13,7 @@ import {
 	GetEligiblePaymentMethodsQuery,
 	GetEligibleShippingMethodsQuery,
 } from "@/features/checkout/graphql";
+import { getAuthToken } from "@/platform/vendure/auth-token.server";
 import { noStoreMiddleware } from "@/platform/middleware";
 import { storefrontContextMiddleware } from "@/platform/middleware/storefront-context";
 import { queryOnServer } from "@/platform/vendure/api.server";
@@ -26,6 +27,8 @@ export const getCheckoutRouteData = createServerFn({ method: "GET" })
 	.middleware([noStoreMiddleware, storefrontContextMiddleware])
 	.handler(async ({ context }) => {
 		const { locale } = context;
+		// Without a session there is no cart, and the customer queries would fail
+		if (!getAuthToken()) throw redirect({ to: "/cart" });
 		const [
 			customerResult,
 			orderResult,
