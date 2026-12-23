@@ -15,5 +15,8 @@
   "Footer_documentation": "Dokumentation",
   "Footer_sourceCode": "Quellcode",
   "Footer_copyright": "Vendure Store. Alle Rechte vorbehalten.",
-  "Footer_poweredBy": "Powered by"
+  "Footer_poweredBy": "Powered by",
+  "Error_title": "Etwas ist schiefgelaufen",
+  "Error_message": "Die Seite konnte nicht geladen werden. Bitte versuchen Sie es gleich noch einmal.",
+  "Error_retry": "Erneut versuchen"
 }

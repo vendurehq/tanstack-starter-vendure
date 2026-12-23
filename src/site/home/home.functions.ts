@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { GetCollectionProductsQuery } from "@/features/collections/graphql";
 import { getTopCollections } from "@/features/collections/top-collections";
 import { getLocale } from "@/paraglide/runtime";
-import { cachedPublicData } from "@/platform/cache/public-cache";
+import { cachedPublicData, doNotCacheResult } from "@/platform/cache/public-cache";
 import { queryOnServer } from "@/platform/vendure/api.server";
 import { getMarketCode } from "@/platform/vendure/market.server";
 
@@ -33,6 +33,8 @@ export const getHomeData = createServerFn({ method: "GET" }).handler(
 					},
 					{ languageCode: locale, marketCode },
 				);
+				// The search index of a new server may still be empty
+				if (result.data.search.items.length === 0) doNotCacheResult();
 				return { products: result.data.search.items };
 			},
 		});
