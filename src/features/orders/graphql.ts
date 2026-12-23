@@ -10,6 +10,10 @@ export const GetOrderByCodeQuery = graphql(`
             currencyCode
             lines {
                 id
+                featuredAsset {
+                    id
+                    preview
+                }
                 productVariant {
                     id
                     name
@@ -17,10 +21,6 @@ export const GetOrderByCodeQuery = graphql(`
                         id
                         name
                         slug
-                        featuredAsset {
-                            id
-                            preview
-                        }
                     }
                 }
                 quantity

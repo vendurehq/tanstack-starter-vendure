@@ -5,10 +5,10 @@ const shippingMethod = {
 };
 
 const orderLine = {
-    id: 'line-1', quantity: 1, unitPriceWithTax: 1234, linePriceWithTax: 1234, notPurchasableReason: null,
+    id: 'line-1', quantity: 1, unitPriceWithTax: 1234, linePriceWithTax: 1234, notPurchasableReason: null, featuredAsset: null,
     productVariant: {
         id: 'variant-1', name: 'Fixture Shoe', sku: 'FIXTURE-SHOE',
-        product: {id: 'product-1', name: 'Fixture Shoe', slug: 'fixture-shoe', featuredAsset: null},
+        product: {id: 'product-1', name: 'Fixture Shoe', slug: 'fixture-shoe'},
     },
 };
 
@@ -70,7 +70,7 @@ const responses = {
         variants: [{
             id: 'variant-without-collection', name: 'Fixture Without Collection',
             sku: 'FIXTURE-NO-COLLECTION', priceWithTax: 1234, currencyCode: 'EUR',
-            purchasable: {isPurchasable: true, reason: null}, options: [],
+            purchasable: {isPurchasable: true, reason: null}, options: [], featuredAsset: null, assets: [],
         }],
     } : variables.slug === 'fixture-price-on-request' ? {
         id: 'product-price-on-request', name: 'Fixture Price On Request',
@@ -79,7 +79,7 @@ const responses = {
         variants: [{
             id: 'variant-price-on-request', name: 'Fixture Price On Request',
             sku: 'FIXTURE-NO-PRICE', priceWithTax: null, currencyCode: 'EUR',
-            purchasable: {isPurchasable: false, reason: 'PRICE_ON_REQUEST'}, options: [],
+            purchasable: {isPurchasable: false, reason: 'PRICE_ON_REQUEST'}, options: [], featuredAsset: null, assets: [],
         }],
     } : null}),
     GetCollectionProducts: {collection: null, search: {totalItems: 0, items: []}},
